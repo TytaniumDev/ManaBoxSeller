@@ -3,6 +3,8 @@
 A small static site that converts a [ManaBox](https://manabox.app) export
 (`.csv` or `.txt`) into a [Card Kingdom](https://www.cardkingdom.com) sell-list CSV.
 
+**Use it here: [tytaniumdev.github.io/ManaBoxSeller](https://tytaniumdev.github.io/ManaBoxSeller/)**
+
 ## How it works
 
 1. **Parse** the ManaBox file into `Card` objects (`js/manabox-csv.js`, `js/manabox-txt.js`).
