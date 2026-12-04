@@ -2,8 +2,8 @@ import { readDecks } from './convert.js';
 import { combineDecks, deckName } from './sell-list.js';
 import { StoredCache } from './stored-cache.js';
 import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buylist.js';
-import { toCardKingdomRows, toCardKingdomCsv } from './card-kingdom.js';
-import { toManaboxCsv } from './manabox-csv.js';
+import { toCardKingdomRows, toCardKingdomCsv, toCards } from './card-kingdom.js';
+import { toCardConduitCsv } from './cardconduit.js';
 import { ProgressSteps } from './progress-steps.js';
 
 const dropZone = document.querySelector('#drop-zone');
@@ -19,6 +19,8 @@ const leftoversSummary = document.querySelector('#leftovers-summary');
 const leftoversTable = document.querySelector('#leftovers');
 const downloadButton = document.querySelector('#download');
 const downloadLeftoversButton = document.querySelector('#download-leftovers');
+const downloadAllCardKingdomButton = document.querySelector('#download-all-card-kingdom');
+const downloadAllCardConduitButton = document.querySelector('#download-all-cardconduit');
 const clearButton = document.querySelector('#clear');
 
 /** @type {import('./sell-list.js').Deck[]} */
@@ -57,7 +59,15 @@ downloadButton.addEventListener('click', () => {
 });
 downloadLeftoversButton.addEventListener('click', () => {
   const { leftovers, leftoversFileName } = sellList();
-  download(toManaboxCsv(leftovers.map((row) => ({ ...row.printing, quantity: row.quantity }))), leftoversFileName);
+  download(toCardConduitCsv(toCards(leftovers)), leftoversFileName);
+});
+downloadAllCardKingdomButton.addEventListener('click', () => {
+  const { csv, allCardKingdomFileName } = combineDecks(decks);
+  download(csv, allCardKingdomFileName);
+});
+downloadAllCardConduitButton.addEventListener('click', () => {
+  const { rows, allCardConduitFileName } = combineDecks(decks);
+  download(toCardConduitCsv(toCards(rows)), allCardConduitFileName);
 });
 clearButton.addEventListener('click', () => {
   decks = [];
@@ -152,7 +162,7 @@ function render() {
   downloadButton.disabled = selling.length === 0;
   showRows(sellingTable, selling, (row) => [formatDollars(row.priceCents)]);
 
-  leftoversSummary.textContent = `${countCards(leftovers)} cards Card Kingdom isn't buying, in ManaBox's CSV format.`;
+  leftoversSummary.textContent = `${countCards(leftovers)} cards Card Kingdom isn't buying, in CardConduit's generic CSV format.`;
   downloadLeftoversButton.disabled = leftovers.length === 0;
   showRows(leftoversTable, leftovers);
 }

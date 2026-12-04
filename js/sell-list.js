@@ -29,5 +29,13 @@ export function combineDecks(decks) {
     decks.length === 1 ? `${decks[0].name} - Card Kingdom.csv` : `Card Kingdom sell list (${decks.length} decks).csv`;
   const leftoversFileName =
     decks.length === 1 ? `${decks[0].name} - Leftovers.csv` : `Leftovers (${decks.length} decks).csv`;
-  return { rows, csv: toCardKingdomCsv(rows), fileName, leftoversFileName };
+  const allCards = decks.length === 1 ? `${decks[0].name} - All cards` : `All cards (${decks.length} decks)`;
+  return {
+    rows,
+    csv: toCardKingdomCsv(rows),
+    fileName,
+    leftoversFileName,
+    allCardKingdomFileName: `${allCards} (Card Kingdom).csv`,
+    allCardConduitFileName: `${allCards} (CardConduit).csv`,
+  };
 }
