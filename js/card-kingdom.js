@@ -8,8 +8,8 @@ import { productKey } from './card-kingdom-buylist.js';
  * @property {boolean} foil
  * @property {number} quantity
  * @property {Omit<import('./card.js').Card, 'quantity'>} [printing]
- *   the ManaBox card this row came from, used to write leftovers back out
- *   in ManaBox's format
+ *   the ManaBox card this row came from, used to write rows back out for
+ *   CardConduit
  * @property {import('./card-kingdom-buylist.js').CardKingdomProduct} [product]
  *   Card Kingdom's listing for this card, if they stock it
  */
@@ -76,4 +76,15 @@ export function mergeRows(rows) {
  */
 export function toCardKingdomCsv(rows) {
   return toCsv(rows.map((row) => [row.name, row.edition, row.foil ? 'TRUE' : 'FALSE', row.quantity]));
+}
+
+/**
+ * Turns rows back into the ManaBox cards they came from, with each row's
+ * quantity, e.g. to write them out for CardConduit.
+ *
+ * @param {CardKingdomRow[]} rows
+ * @returns {import('./card.js').Card[]}
+ */
+export function toCards(rows) {
+  return rows.map((row) => ({ ...row.printing, quantity: row.quantity }));
 }

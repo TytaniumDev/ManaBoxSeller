@@ -26,6 +26,18 @@ test('names the leftovers file after the decks', () => {
   );
 });
 
+test('names the all-cards files after the decks', () => {
+  const single = combineDecks([{ name: 'Blame Game', rows: [] }]);
+  assert.equal(single.allCardKingdomFileName, 'Blame Game - All cards (Card Kingdom).csv');
+  assert.equal(single.allCardConduitFileName, 'Blame Game - All cards (CardConduit).csv');
+  const several = combineDecks([
+    { name: 'A', rows: [] },
+    { name: 'B', rows: [] },
+  ]);
+  assert.equal(several.allCardKingdomFileName, 'All cards (2 decks) (Card Kingdom).csv');
+  assert.equal(several.allCardConduitFileName, 'All cards (2 decks) (CardConduit).csv');
+});
+
 test('combines decks, summing identical cards and keeping foils separate', () => {
   const first = { name: 'A', rows: [row('Shock', 1), row('Mountain (0283)', 7)] };
   const second = { name: 'B', rows: [row('Shock', 2), row('Shock', 1, true)] };

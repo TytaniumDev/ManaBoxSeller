@@ -24,14 +24,16 @@ A small static site that converts a [ManaBox](https://manabox.app) export
    and the page asks you to try again.
 5. **Write two CSVs.** Cards Card Kingdom is buying go in the Card Kingdom CSV (no header,
    `name, set, TRUE/FALSE foil, quantity`) with prices and a total. Everything else, including
-   copies beyond what Card Kingdom wants, goes in a leftovers CSV in ManaBox's format
-   (`toManaboxCsv` in `js/manabox-csv.js`) to upload to CardConduit.
+   copies beyond what Card Kingdom wants, goes in a leftovers CSV in CardConduit's
+   "Generic CSV" format (`toCardConduitCsv` in `js/cardconduit.js`: `name`, `scryfall_id`, `set_code`,
+   `set`, `collector_number`, `foil`, `quantity`) to upload to CardConduit.
 
 A checklist with spinners shows each step while it runs (`js/progress-steps.js`).
 
 You can drop several exports at once, or add more after converting. Each file becomes a deck
 in the page's list, and the download combines all of them, summing identical cards
-(`js/sell-list.js`). Decks can be removed one at a time or cleared; nothing is saved between
+(`js/sell-list.js`). The two **Export all** buttons download every card from every deck in one CSV, in Card Kingdom's
+or CardConduit's format, whatever Card Kingdom is buying. Decks can be removed one at a time or cleared; nothing is saved between
 page loads.
 
 `samples/` holds canonical example files; the tests run against them.

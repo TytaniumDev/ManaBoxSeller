@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toCardKingdomRows, toCardKingdomCsv } from '../js/card-kingdom.js';
+import { toCardKingdomRows, toCardKingdomCsv, toCards } from '../js/card-kingdom.js';
 import { productKey, indexBuylist } from '../js/card-kingdom-buylist.js';
 import { parseManaboxCsv } from '../js/manabox-csv.js';
 import { parseManaboxTxt } from '../js/manabox-txt.js';
@@ -91,3 +91,9 @@ function indexBuylistSample() {
   const { data } = JSON.parse(readSample('card-kingdom-pricelist (Blame Game).json'));
   return { products: indexBuylist(data) };
 }
+
+test('toCards turns rows back into their ManaBox cards with each row\'s quantity', () => {
+  const printing = { name: 'Shock', setCode: 'M21', collectorNumber: '159', finish: 'normal' };
+  const rows = [{ name: 'Shock', edition: 'Core Set 2021', foil: false, quantity: 3, printing }];
+  assert.deepEqual(toCards(rows), [{ ...printing, quantity: 3 }]);
+});
