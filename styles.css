@@ -189,7 +189,7 @@ label.button {
 
 .card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(var(--card-width, 160px), 1fr));
   gap: 12px;
   padding: 0;
   list-style: none;
@@ -240,7 +240,7 @@ div.card-image {
 
 .pick-order .card-image {
   flex: none;
-  width: 160px;
+  width: var(--card-width, 160px);
 }
 
 .pick-order .caption {
@@ -317,4 +317,20 @@ div.card-image {
   margin-top: 2px;
   font-size: 0.8em;
   opacity: 0.85;
+}
+
+/* Prep for shipment uses the whole window, less body's 16px padding. */
+main:has(#view-ship:not([hidden])) {
+  max-width: none;
+}
+
+.card-size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.card-size input {
+  width: min(320px, 60vw);
 }
