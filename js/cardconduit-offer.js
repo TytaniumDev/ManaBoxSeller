@@ -4,22 +4,32 @@ import { productKey } from './card-kingdom-buylist.js';
 /** CardConduit offer CSV header names this parser reads. */
 const COLUMNS = Object.freeze({
   quantity: 'QUANTITY',
+  value: 'NM_VALUE',
   foil: 'FOIL',
   scryfallId: 'SCRYFALL_ID',
 });
 
 /**
- * Copies CardConduit will buy, keyed by {@link productKey}.
+ * One printing CardConduit will buy.
  *
- * @typedef {Map<string, number>} CardConduitOffer
+ * @typedef {object} OfferedCard
+ * @property {number} quantity   how many copies they'll take
+ * @property {number} priceCents near-mint value of one copy
+ */
+
+/**
+ * What CardConduit will buy, keyed by {@link productKey}.
+ *
+ * @typedef {Map<string, OfferedCard>} CardConduitOffer
  */
 
 /**
  * Parses the CSV CardConduit gives back after an estimate: the cards it will
  * buy, with columns QUANTITY, NM_VALUE, SET_CODE, SET_NAME, NAME, RARITY,
  * COLLECTOR_NUMBER., FOIL ("FOIL" or empty), NOTES and SCRYFALL_ID. Only
- * quantity, foil and Scryfall ID are read; rows for the same printing are
- * summed.
+ * quantity, value, foil and Scryfall ID are read. NM_VALUE is per copy:
+ * summing QUANTITY × NM_VALUE comes closest to the total CardConduit shows.
+ * Rows for the same printing are summed; the first row's value is kept.
  *
  * @param {string} text
  * @returns {{ offer: CardConduitOffer, warnings: string[] }}
@@ -43,29 +53,32 @@ export function parseCardConduitOffer(text) {
     const line = i + 2; // 1-based, after the header
     const quantity = Number.parseInt(row[index.quantity], 10);
     const scryfallId = row[index.scryfallId]?.trim();
-    if (!scryfallId || !Number.isInteger(quantity) || quantity < 1) {
-      warnings.push(`Line ${line}: skipped, needs a Scryfall ID and a quantity.`);
+    const value = Number.parseFloat(row[index.value]);
+    if (!scryfallId || !Number.isInteger(quantity) || quantity < 1 || !Number.isFinite(value)) {
+      warnings.push(`Line ${line}: skipped, needs a Scryfall ID, quantity and value.`);
       return;
     }
     const key = productKey(scryfallId, row[index.foil].trim() !== '');
-    offer.set(key, (offer.get(key) ?? 0) + quantity);
+    const existing = offer.get(key);
+    if (existing) existing.quantity += quantity;
+    else offer.set(key, { quantity, priceCents: Math.round(value * 100) });
   });
   return { offer, warnings };
 }
 
 /**
- * Splits sell-list rows into the copies CardConduit will buy and the rest.
- * Rows are matched to the offer by their ManaBox printing's Scryfall ID and
- * foil; if CardConduit takes fewer copies than a row has, the extra copies
- * are left over.
+ * Splits sell-list rows into the copies CardConduit will buy, each with its
+ * value for one copy, and the rest. Rows are matched to the offer by their
+ * ManaBox printing's Scryfall ID and foil; if CardConduit takes fewer copies
+ * than a row has, the extra copies are left over.
  *
  * @template {import('./card-kingdom.js').CardKingdomRow} Row
  * @param {Row[]} rows
  * @param {CardConduitOffer} offer
- * @returns {{ accepted: Row[], rest: Row[] }}
+ * @returns {{ accepted: Array<Row & { priceCents: number }>, rest: Row[], totalCents: number }}
  */
 export function splitByOffer(rows, offer) {
-  const remaining = new Map(offer);
+  const remaining = new Map([...offer].map(([key, card]) => [key, card.quantity]));
   const accepted = [];
   const rest = [];
   for (const row of rows) {
@@ -74,9 +87,10 @@ export function splitByOffer(rows, offer) {
     const taken = key ? Math.min(row.quantity, remaining.get(key) ?? 0) : 0;
     if (taken > 0) {
       remaining.set(key, remaining.get(key) - taken);
-      accepted.push({ ...row, quantity: taken });
+      accepted.push({ ...row, quantity: taken, priceCents: offer.get(key).priceCents });
     }
     if (row.quantity > taken) rest.push({ ...row, quantity: row.quantity - taken });
   }
-  return { accepted, rest };
+  const totalCents = accepted.reduce((sum, row) => sum + row.priceCents * row.quantity, 0);
+  return { accepted, rest, totalCents };
 }

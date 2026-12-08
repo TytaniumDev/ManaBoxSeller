@@ -181,8 +181,10 @@ async function loadBuylist(step) {
  */
 function sellList() {
   const combined = combineDecks(decks);
-  const { accepted, rest } = offer ? splitByOffer(combined.rows, offer) : { accepted: [], rest: combined.rows };
-  return { ...combined, cardConduit: accepted, ...splitByBuylist(rest) };
+  const { accepted, rest, totalCents } = offer
+    ? splitByOffer(combined.rows, offer)
+    : { accepted: [], rest: combined.rows, totalCents: 0 };
+  return { ...combined, cardConduit: accepted, cardConduitCents: totalCents, ...splitByBuylist(rest) };
 }
 
 function summary() {
@@ -197,9 +199,9 @@ function render() {
   showDecks();
 
   if (decks.length === 0) return;
-  const { cardConduit, selling, leftovers, totalCents } = sellList();
+  const { cardConduit, cardConduitCents, selling, leftovers, totalCents } = sellList();
   offerSummary.textContent = offer
-    ? `CardConduit will buy ${countCards(cardConduit)} of your cards. They're left out of the lists below.`
+    ? `CardConduit will buy ${countCards(cardConduit)} of your cards, worth about ${formatDollars(cardConduitCents)} near mint. They're left out of the lists below.`
     : offerInstructions;
   removeOfferButton.hidden = !offer;
   sellingHeading.textContent = offer ? 'Sell to Card Kingdom (CardConduit won’t take these)' : 'Card Kingdom is buying';
