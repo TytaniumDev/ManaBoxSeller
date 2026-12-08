@@ -5,6 +5,7 @@ import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buyl
 import { toCardKingdomRows, toCardKingdomCsv, toCards } from './card-kingdom.js';
 import { toCardConduitCsv } from './cardconduit.js';
 import { ProgressSteps } from './progress-steps.js';
+import { TableSort } from './table-sort.js';
 
 const dropZone = document.querySelector('#drop-zone');
 const fileInput = document.querySelector('#file-input');
@@ -22,6 +23,9 @@ const downloadLeftoversButton = document.querySelector('#download-leftovers');
 const downloadAllCardKingdomButton = document.querySelector('#download-all-card-kingdom');
 const downloadAllCardConduitButton = document.querySelector('#download-all-cardconduit');
 const clearButton = document.querySelector('#clear');
+/** Most valuable cards first, until a column heading is clicked. */
+const sellingSort = new TableSort(document.querySelector('#selling-table'), render, { key: 'priceCents', descending: true });
+const leftoversSort = new TableSort(document.querySelector('#leftovers-table'), render);
 
 /** @type {import('./sell-list.js').Deck[]} */
 let decks = [];
@@ -160,11 +164,11 @@ function render() {
   const { selling, leftovers, totalCents } = sellList();
   sellingSummary.textContent = `${countCards(selling)} cards for ${formatDollars(totalCents)} cash (near mint, prices from ${buylist.updatedAt ?? 'today'}).`;
   downloadButton.disabled = selling.length === 0;
-  showRows(sellingTable, selling, (row) => [formatDollars(row.priceCents)]);
+  showRows(sellingTable, sellingSort.sort(selling), (row) => [formatDollars(row.priceCents)]);
 
   leftoversSummary.textContent = `${countCards(leftovers)} cards Card Kingdom isn't buying, in CardConduit's generic CSV format.`;
   downloadLeftoversButton.disabled = leftovers.length === 0;
-  showRows(leftoversTable, leftovers);
+  showRows(leftoversTable, leftoversSort.sort(leftovers));
 }
 
 function showDecks() {
