@@ -4,6 +4,7 @@ import { StoredCache } from './stored-cache.js';
 import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buylist.js';
 import { toCardKingdomRows, toCardKingdomCsv, toCards } from './card-kingdom.js';
 import { toCardConduitCsv } from './cardconduit.js';
+import { parseCardConduitOffer, splitByOffer } from './cardconduit-offer.js';
 import { ProgressSteps } from './progress-steps.js';
 import { TableSort } from './table-sort.js';
 
@@ -23,6 +24,12 @@ const downloadLeftoversButton = document.querySelector('#download-leftovers');
 const downloadAllCardKingdomButton = document.querySelector('#download-all-card-kingdom');
 const downloadAllCardConduitButton = document.querySelector('#download-all-cardconduit');
 const clearButton = document.querySelector('#clear');
+const offerSummary = document.querySelector('#offer-summary');
+const offerInput = document.querySelector('#offer-input');
+const removeOfferButton = document.querySelector('#remove-offer');
+const sellingHeading = document.querySelector('#selling-heading');
+const leftoversHeading = document.querySelector('#leftovers-heading');
+const offerInstructions = offerSummary.textContent.trim();
 /** Most valuable cards first, until a column heading is clicked. */
 const sellingSort = new TableSort(document.querySelector('#selling-table'), render, { key: 'priceCents', descending: true });
 const leftoversSort = new TableSort(document.querySelector('#leftovers-table'), render);
@@ -42,6 +49,13 @@ const idCache = new StoredCache('scryfall-ids-v1', 7 * 24 * 60 * 60 * 1000);
  * @type {import('./card-kingdom-buylist.js').Buylist | undefined}
  */
 let buylist;
+/**
+ * The cards CardConduit offered to buy, if their CSV was added. Card Kingdom
+ * then only gets what CardConduit won't take.
+ *
+ * @type {import('./cardconduit-offer.js').CardConduitOffer | undefined}
+ */
+let offer;
 
 dropZone.addEventListener('dragover', (event) => {
   event.preventDefault();
@@ -73,8 +87,26 @@ downloadAllCardConduitButton.addEventListener('click', () => {
   const { rows, allCardConduitFileName } = combineDecks(decks);
   download(toCardConduitCsv(toCards(rows)), allCardConduitFileName);
 });
+offerInput.addEventListener('change', async () => {
+  const [file] = offerInput.files;
+  offerInput.value = '';
+  if (!file) return;
+  try {
+    const parsed = parseCardConduitOffer(await file.text());
+    offer = parsed.offer;
+    showWarnings(parsed.warnings.map((text) => `${file.name}: ${text}`));
+  } catch (error) {
+    showWarnings([`${file.name}: ${error.message}`]);
+  }
+  render();
+});
+removeOfferButton.addEventListener('click', () => {
+  offer = undefined;
+  render();
+});
 clearButton.addEventListener('click', () => {
   decks = [];
+  offer = undefined;
   warningList.replaceChildren();
   stepList.hidden = true;
   status.textContent = '';
@@ -143,10 +175,14 @@ async function loadBuylist(step) {
   });
 }
 
-/** The combined decks, split by what Card Kingdom is buying. */
+/**
+ * The combined decks, split first by what CardConduit offered to buy (if
+ * their offer was added), then the rest by what Card Kingdom is buying.
+ */
 function sellList() {
   const combined = combineDecks(decks);
-  return { ...combined, ...splitByBuylist(combined.rows) };
+  const { accepted, rest } = offer ? splitByOffer(combined.rows, offer) : { accepted: [], rest: combined.rows };
+  return { ...combined, cardConduit: accepted, ...splitByBuylist(rest) };
 }
 
 function summary() {
@@ -161,12 +197,20 @@ function render() {
   showDecks();
 
   if (decks.length === 0) return;
-  const { selling, leftovers, totalCents } = sellList();
+  const { cardConduit, selling, leftovers, totalCents } = sellList();
+  offerSummary.textContent = offer
+    ? `CardConduit will buy ${countCards(cardConduit)} of your cards. They're left out of the lists below.`
+    : offerInstructions;
+  removeOfferButton.hidden = !offer;
+  sellingHeading.textContent = offer ? 'Sell to Card Kingdom (CardConduit won’t take these)' : 'Card Kingdom is buying';
+  leftoversHeading.textContent = offer ? 'Neither is buying' : 'Leftovers for CardConduit';
   sellingSummary.textContent = `${countCards(selling)} cards for ${formatDollars(totalCents)} cash (near mint, prices from ${buylist.updatedAt ?? 'today'}).`;
   downloadButton.disabled = selling.length === 0;
   showRows(sellingTable, sellingSort.sort(selling), (row) => [formatDollars(row.priceCents)]);
 
-  leftoversSummary.textContent = `${countCards(leftovers)} cards Card Kingdom isn't buying, in CardConduit's generic CSV format.`;
+  leftoversSummary.textContent = offer
+    ? `${countCards(leftovers)} cards neither CardConduit nor Card Kingdom is buying.`
+    : `${countCards(leftovers)} cards Card Kingdom isn't buying, in CardConduit's generic CSV format.`;
   downloadLeftoversButton.disabled = leftovers.length === 0;
   showRows(leftoversTable, leftoversSort.sort(leftovers));
 }
