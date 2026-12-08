@@ -25,6 +25,8 @@ jobs:
       - run: npm test
       - name: Copy site files
         run: mkdir _site && cp -r index.html styles.css js _site/
+      - name: Make browsers load this deploy's files, not cached ones
+        run: scripts/stamp-version.sh _site "${GITHUB_SHA::8}"
       - uses: actions/upload-pages-artifact@v3
 
   deploy:
