@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCardConduitOffer, splitByOffer } from '../js/cardconduit-offer.js';
+import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered } from '../js/cardconduit-offer.js';
 import { productKey } from '../js/card-kingdom-buylist.js';
 import { readSample } from './helpers.js';
 
@@ -56,4 +56,13 @@ test('splitByOffer takes only the copies CardConduit offered for, matching foil'
     [['Card a', false, 2], ['Card b', false, 1], ['Card c', false, 1]],
   );
   assert.equal(offer.get(productKey('a', false)).quantity, 1, 'offer is not changed');
+});
+
+test("inOfferOrder puts rows in the offer CSV's order", () => {
+  const header = 'QUANTITY,NM_VALUE,FOIL,SCRYFALL_ID\n';
+  const { offer } = parseCardConduitOffer(`${header}1,1,,b\n2,1,FOIL,a\n`);
+  const row = (name, scryfallId, foil = false) => ({ name, edition: 'X', foil, quantity: 1, printing: { scryfallId } });
+  const rows = [row('A', 'a', true), row('Z', 'z'), row('B', 'b')];
+  assert.deepEqual(inOfferOrder(rows, offer).map((r) => r.name), ['B', 'A', 'Z']);
+  assert.equal(countOffered(offer), 3);
 });

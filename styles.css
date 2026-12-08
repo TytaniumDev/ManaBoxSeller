@@ -257,3 +257,25 @@ div.card-image {
   margin: 4px 0 0;
   color: #c77700;
 }
+
+.views {
+  margin: 8px 0 16px;
+}
+
+.views [role='tab'] {
+  padding: 10px 16px;
+  font-size: 1.1em;
+}
+
+.ship-files {
+  padding: 0;
+  list-style: none;
+}
+
+.ship-files li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+}

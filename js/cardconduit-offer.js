@@ -94,3 +94,30 @@ export function splitByOffer(rows, offer) {
   const totalCents = accepted.reduce((sum, row) => sum + row.priceCents * row.quantity, 0);
   return { accepted, rest, totalCents };
 }
+
+/**
+ * Puts the rows CardConduit is taking in the order of their offer CSV, so
+ * the cards can be packed in that order. Rows not in the offer go last.
+ *
+ * @template {import('./card-kingdom.js').CardKingdomRow} Row
+ * @param {Row[]} rows
+ * @param {CardConduitOffer} offer
+ * @returns {Row[]} a sorted copy
+ */
+export function inOfferOrder(rows, offer) {
+  const position = new Map([...offer.keys()].map((key, i) => [key, i]));
+  const positionOf = (row) => {
+    const id = row.printing?.scryfallId;
+    return (id && position.get(productKey(id, row.foil))) ?? offer.size;
+  };
+  return [...rows].sort((a, b) => positionOf(a) - positionOf(b));
+}
+
+/**
+ * How many copies the offer holds in all.
+ *
+ * @param {CardConduitOffer} offer
+ */
+export function countOffered(offer) {
+  return [...offer.values()].reduce((sum, card) => sum + card.quantity, 0);
+}

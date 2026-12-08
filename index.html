@@ -10,158 +10,181 @@
   <body>
     <main>
       <h1>ManaBox → Card Kingdom</h1>
-      <p>
-        Drop one or more ManaBox exports (.csv or .txt) to get a Card Kingdom sell-list CSV
-        with only the cards Card Kingdom is buying, plus a leftovers CSV for CardConduit.
-        Add more decks any time and they're combined into the same lists.
-      </p>
-
-      <label id="drop-zone" class="drop-zone">
-        <input id="file-input" type="file" accept=".csv,.txt" multiple hidden />
-        <span>Drop files here, or click to choose them</span>
-      </label>
-
-      <ol id="steps" class="steps" aria-live="polite" hidden></ol>
-      <p id="status" role="status"></p>
+      <nav id="views" class="tabs views" role="tablist" aria-label="Views">
+        <button id="tab-sell" type="button" role="tab" aria-controls="view-sell">Decide what to sell</button>
+        <button id="tab-ship" type="button" role="tab" aria-controls="view-ship">Prep for shipment</button>
+      </nav>
       <ul id="warnings" class="warnings"></ul>
 
-      <section id="result" hidden>
-        <h2>Decks</h2>
-        <ul id="decks" class="decks"></ul>
-        <div class="actions">
-          <button id="download-all-card-kingdom" type="button">Export all (Card Kingdom CSV)</button>
-          <button id="download-all-cardconduit" type="button">Export all (CardConduit CSV)</button>
-          <button id="clear" type="button">Clear all</button>
-        </div>
-
-        <h2>CardConduit's offer</h2>
-        <p id="offer-summary">
-          To sell to CardConduit first: use Export all (CardConduit CSV), get an estimate on CardConduit,
-          download their CSV of the cards they'll buy, and add it here to see what's left for Card Kingdom.
+      <div id="view-sell" role="tabpanel" aria-labelledby="tab-sell">
+        <p>
+          Drop one or more ManaBox exports (.csv or .txt) to get a Card Kingdom sell-list CSV
+          with only the cards Card Kingdom is buying, plus a leftovers CSV for CardConduit.
+          Add more decks any time and they're combined into the same lists.
         </p>
-        <div class="actions">
-          <label class="button">
-            <input id="offer-input" type="file" accept=".csv" hidden />
-            Add CardConduit's offer CSV
-          </label>
-          <button id="remove-offer" type="button" hidden>Remove offer</button>
-        </div>
 
-        <div id="tabs" class="tabs" role="tablist" aria-label="Sell lists">
-          <button id="tab-card-kingdom" type="button" role="tab" aria-controls="panel-card-kingdom">Card Kingdom</button>
-          <button id="tab-leftovers" type="button" role="tab" aria-controls="panel-leftovers">Leftovers</button>
-          <button id="tab-cardconduit" type="button" role="tab" aria-controls="panel-cardconduit" hidden>CardConduit</button>
-          <button id="tab-after-cardconduit" type="button" role="tab" aria-controls="panel-after-cardconduit" hidden>Rest to Card Kingdom</button>
-          <button id="tab-neither" type="button" role="tab" aria-controls="panel-neither" hidden>Neither buying</button>
-        </div>
-        <div id="panel-card-kingdom" role="tabpanel" aria-labelledby="tab-card-kingdom" tabindex="0">
-          <p class="summary"></p>
+        <label id="drop-zone" class="drop-zone">
+          <input id="file-input" type="file" accept=".csv,.txt" multiple hidden />
+          <span>Drop files here, or click to choose them</span>
+        </label>
+
+        <ol id="steps" class="steps" aria-live="polite" hidden></ol>
+        <p id="status" role="status"></p>
+
+        <section id="result" hidden>
+          <h2>Decks</h2>
+          <ul id="decks" class="decks"></ul>
           <div class="actions">
-            <button class="download" type="button">Download Card Kingdom CSV</button>
+            <button id="download-all-card-kingdom" type="button">Export all (Card Kingdom CSV)</button>
+            <button id="download-all-cardconduit" type="button">Export all (CardConduit CSV)</button>
+            <button id="clear" type="button">Clear all</button>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th><button type="button" data-sort="name">Name</button></th>
-                <th><button type="button" data-sort="edition">Set</button></th>
-                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
-                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
-                <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="panel-leftovers" role="tabpanel" aria-labelledby="tab-leftovers" tabindex="0">
-          <p class="summary"></p>
+
+          <h2>CardConduit's offer</h2>
+          <p id="offer-summary">
+            To sell to CardConduit first: use Export all (CardConduit CSV), get an estimate on CardConduit,
+            download their CSV of the cards they'll buy, and add it here to see what's left for Card Kingdom.
+          </p>
           <div class="actions">
-            <button class="download" type="button">Download leftovers CSV (CardConduit format)</button>
+            <label class="button">
+              <input id="offer-input" type="file" accept=".csv" hidden />
+              Add CardConduit's offer CSV
+            </label>
+            <button id="remove-offer" type="button" hidden>Remove offer</button>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th><button type="button" data-sort="name">Name</button></th>
-                <th><button type="button" data-sort="edition">Set</button></th>
-                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
-                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="panel-cardconduit" role="tabpanel" aria-labelledby="tab-cardconduit" tabindex="0">
-          <p class="summary"></p>
-          <table>
-            <thead>
-              <tr>
-                <th><button type="button" data-sort="name">Name</button></th>
-                <th><button type="button" data-sort="edition">Set</button></th>
-                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
-                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
-                <th><button type="button" data-sort="priceCents" data-sort-first="descending">NM value</button></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="panel-after-cardconduit" role="tabpanel" aria-labelledby="tab-after-cardconduit" tabindex="0">
-          <p class="summary"></p>
-          <div class="actions">
-            <button class="download" type="button">Download Card Kingdom CSV</button>
+
+          <div id="tabs" class="tabs" role="tablist" aria-label="Sell lists">
+            <button id="tab-card-kingdom" type="button" role="tab" aria-controls="panel-card-kingdom">Card Kingdom</button>
+            <button id="tab-leftovers" type="button" role="tab" aria-controls="panel-leftovers">Leftovers</button>
+            <button id="tab-cardconduit" type="button" role="tab" aria-controls="panel-cardconduit" hidden>CardConduit</button>
+            <button id="tab-after-cardconduit" type="button" role="tab" aria-controls="panel-after-cardconduit" hidden>Rest to Card Kingdom</button>
+            <button id="tab-neither" type="button" role="tab" aria-controls="panel-neither" hidden>Neither buying</button>
           </div>
-          <table>
-            <thead>
-              <tr>
-                <th><button type="button" data-sort="name">Name</button></th>
-                <th><button type="button" data-sort="edition">Set</button></th>
-                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
-                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
-                <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <div id="panel-neither" role="tabpanel" aria-labelledby="tab-neither" tabindex="0">
-          <p class="summary"></p>
-          <table>
-            <thead>
-              <tr>
-                <th><button type="button" data-sort="name">Name</button></th>
-                <th><button type="button" data-sort="edition">Set</button></th>
-                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
-                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <h2>Pick cards</h2>
-        <p id="pick-summary">
-          Pull the cards you're selling out of each deck, then pack the Card Kingdom ones in the same
-          order as the CSV you sent them. The Card Kingdom order follows the Card Kingdom list above;
-          add the exact CSV you sent to follow that file instead.
-        </p>
-        <div class="actions">
-          <label class="button">
-            <input id="card-kingdom-csv-input" type="file" accept=".csv" hidden />
-            Add the Card Kingdom CSV you sent
-          </label>
-          <button id="remove-card-kingdom-csv" type="button" hidden>Remove Card Kingdom CSV</button>
-        </div>
-        <div id="pick-tabs" class="tabs" role="tablist" aria-label="Pick lists">
-          <button id="tab-pick-decks" type="button" role="tab" aria-controls="panel-pick-decks">By deck</button>
-          <button id="tab-pick-order" type="button" role="tab" aria-controls="panel-pick-order">Card Kingdom order</button>
-        </div>
-        <div id="panel-pick-decks" role="tabpanel" aria-labelledby="tab-pick-decks" tabindex="0">
-          <label>Deck <select id="pick-deck"></select></label>
-          <div id="pick-groups"></div>
-        </div>
-        <div id="panel-pick-order" role="tabpanel" aria-labelledby="tab-pick-order" tabindex="0">
-          <p class="summary"></p>
-          <ol id="pick-order" class="pick-order"></ol>
-        </div>
-      </section>
+          <div id="panel-card-kingdom" role="tabpanel" aria-labelledby="tab-card-kingdom" tabindex="0">
+            <p class="summary"></p>
+            <div class="actions">
+              <button class="download" type="button">Download Card Kingdom CSV</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th><button type="button" data-sort="name">Name</button></th>
+                  <th><button type="button" data-sort="edition">Set</button></th>
+                  <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                  <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                  <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="panel-leftovers" role="tabpanel" aria-labelledby="tab-leftovers" tabindex="0">
+            <p class="summary"></p>
+            <div class="actions">
+              <button class="download" type="button">Download leftovers CSV (CardConduit format)</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th><button type="button" data-sort="name">Name</button></th>
+                  <th><button type="button" data-sort="edition">Set</button></th>
+                  <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                  <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="panel-cardconduit" role="tabpanel" aria-labelledby="tab-cardconduit" tabindex="0">
+            <p class="summary"></p>
+            <table>
+              <thead>
+                <tr>
+                  <th><button type="button" data-sort="name">Name</button></th>
+                  <th><button type="button" data-sort="edition">Set</button></th>
+                  <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                  <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                  <th><button type="button" data-sort="priceCents" data-sort-first="descending">NM value</button></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="panel-after-cardconduit" role="tabpanel" aria-labelledby="tab-after-cardconduit" tabindex="0">
+            <p class="summary"></p>
+            <div class="actions">
+              <button class="download" type="button">Download Card Kingdom CSV</button>
+            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th><button type="button" data-sort="name">Name</button></th>
+                  <th><button type="button" data-sort="edition">Set</button></th>
+                  <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                  <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                  <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="panel-neither" role="tabpanel" aria-labelledby="tab-neither" tabindex="0">
+            <p class="summary"></p>
+            <table>
+              <thead>
+                <tr>
+                  <th><button type="button" data-sort="name">Name</button></th>
+                  <th><button type="button" data-sort="edition">Set</button></th>
+                  <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                  <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-ship" role="tabpanel" aria-labelledby="tab-ship">
+        <p id="ship-empty">Add your decks under <strong>Decide what to sell</strong> first.</p>
+        <section id="ship" hidden>
+          <p>
+            Pull the cards you're selling out of each deck, then pack each buyer's cards in the same order
+            as the CSV you sent them.
+          </p>
+          <ul class="ship-files">
+            <li>
+              <span id="ship-offer-status"></span>
+              <label class="button" for="offer-input">Add CardConduit's offer CSV</label>
+            </li>
+            <li>
+              <span id="ship-card-kingdom-status"></span>
+              <label class="button">
+                <input id="card-kingdom-csv-input" type="file" accept=".csv" hidden />
+                Add the Card Kingdom CSV you sent
+              </label>
+              <button id="remove-card-kingdom-csv" type="button" hidden>Remove</button>
+            </li>
+          </ul>
+          <div id="pick-tabs" class="tabs" role="tablist" aria-label="Pick lists">
+            <button id="tab-pick-decks" type="button" role="tab" aria-controls="panel-pick-decks">By deck</button>
+            <button id="tab-pick-cardconduit" type="button" role="tab" aria-controls="panel-pick-cardconduit" hidden>CardConduit order</button>
+            <button id="tab-pick-card-kingdom" type="button" role="tab" aria-controls="panel-pick-card-kingdom">Card Kingdom order</button>
+          </div>
+          <div id="panel-pick-decks" role="tabpanel" aria-labelledby="tab-pick-decks" tabindex="0">
+            <label>Deck <select id="pick-deck"></select></label>
+            <div id="pick-groups"></div>
+          </div>
+          <div id="panel-pick-cardconduit" role="tabpanel" aria-labelledby="tab-pick-cardconduit" tabindex="0">
+            <p class="summary"></p>
+            <ol class="pick-order"></ol>
+          </div>
+          <div id="panel-pick-card-kingdom" role="tabpanel" aria-labelledby="tab-pick-card-kingdom" tabindex="0">
+            <p class="summary"></p>
+            <ol class="pick-order"></ol>
+          </div>
+        </section>
+      </div>
     </main>
   </body>
 </html>

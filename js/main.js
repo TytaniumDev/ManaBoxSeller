@@ -4,7 +4,7 @@ import { StoredCache } from './stored-cache.js';
 import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buylist.js';
 import { toCardKingdomRows, toCardKingdomCsv, toCards, parseCardKingdomCsv } from './card-kingdom.js';
 import { toCardConduitCsv } from './cardconduit.js';
-import { parseCardConduitOffer, splitByOffer } from './cardconduit-offer.js';
+import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered } from './cardconduit-offer.js';
 import { ProgressSteps } from './progress-steps.js';
 import { Tabs } from './tabs.js';
 import { CardList } from './card-list.js';
@@ -30,9 +30,14 @@ const cardKingdomCsvInput = document.querySelector('#card-kingdom-csv-input');
 const removeCardKingdomCsvButton = document.querySelector('#remove-card-kingdom-csv');
 const pickDeckSelect = document.querySelector('#pick-deck');
 const pickGroups = document.querySelector('#pick-groups');
-const pickOrderSummary = document.querySelector('#panel-pick-order .summary');
-const pickOrder = document.querySelector('#pick-order');
-new Tabs(document.querySelector('#pick-tabs'));
+const shipEmpty = document.querySelector('#ship-empty');
+const ship = document.querySelector('#ship');
+const shipOfferStatus = document.querySelector('#ship-offer-status');
+const shipCardKingdomStatus = document.querySelector('#ship-card-kingdom-status');
+const cardConduitOrder = document.querySelector('#panel-pick-cardconduit');
+const cardKingdomOrder = document.querySelector('#panel-pick-card-kingdom');
+new Tabs(document.querySelector('#views'));
+const pickTabs = new Tabs(document.querySelector('#pick-tabs'));
 /** Most valuable cards first, until a column heading is clicked. */
 const byPrice = { key: 'priceCents', descending: true };
 const lists = {
@@ -234,6 +239,9 @@ function render() {
   removeOfferButton.hidden = !offer;
   for (const id of ['tab-cardconduit', 'tab-after-cardconduit', 'tab-neither']) tabs.setVisible(id, Boolean(offer));
   removeCardKingdomCsvButton.hidden = !sentCardKingdomRows;
+  shipEmpty.hidden = decks.length > 0;
+  ship.hidden = decks.length === 0;
+  pickTabs.setVisible('tab-pick-cardconduit', Boolean(offer));
   if (decks.length === 0) return;
 
   const { cardKingdom, cardConduit, afterCardConduit } = sellLists();
@@ -258,7 +266,7 @@ function render() {
  */
 function showPicks(cardConduit, cardKingdomRows) {
   const buyers = [
-    ...(cardConduit ? [{ name: 'CardConduit', rows: cardConduit.accepted }] : []),
+    ...(cardConduit ? [{ name: 'CardConduit', rows: inOfferOrder(cardConduit.accepted, offer) }] : []),
     { name: 'Card Kingdom', rows: sentCardKingdomRows ?? cardKingdomRows },
   ];
   const picks = assignPicks(decks, buyers);
@@ -276,13 +284,39 @@ function showPicks(cardConduit, cardKingdomRows) {
     cardConduit ? 'Not selling' : 'Leftovers (Card Kingdom isn’t buying)',
   );
 
-  const order = picks.buyers.at(-1).rows;
-  const missing = order.reduce((sum, { missing }) => sum + missing, 0);
-  const source = sentCardKingdomRows ? 'the Card Kingdom CSV you added' : 'the Card Kingdom list above';
-  pickOrderSummary.textContent =
-    `${countCards(order.map(({ row }) => row))} cards in the order of ${source}.` +
-    (missing > 0 ? ` ${missing} of them aren't in any deck you've added.` : '');
-  showBuyerOrder(pickOrder, order);
+  shipOfferStatus.textContent = cardConduit
+    ? `✓ CardConduit's offer added (${countOffered(offer)} cards).`
+    : "No CardConduit offer yet, so everything Card Kingdom buys goes to Card Kingdom.";
+  shipCardKingdomStatus.textContent = sentCardKingdomRows
+    ? `✓ Card Kingdom CSV added (${countCards(sentCardKingdomRows)} cards).`
+    : "Card Kingdom order follows today's buylist. Add the CSV you sent to follow it exactly.";
+
+  const cardKingdom = picks.buyers.at(-1).rows;
+  showOrder(
+    cardKingdomOrder,
+    cardKingdom,
+    sentCardKingdomRows ? 'the Card Kingdom CSV you added' : "today's Card Kingdom list",
+  );
+  if (cardConduit) {
+    const notInDecks = countOffered(offer) - countCards(cardConduit.accepted);
+    showOrder(cardConduitOrder, picks.buyers[0].rows, "CardConduit's offer CSV", notInDecks);
+  }
+}
+
+/**
+ * Shows a buyer's cards numbered in their list's order.
+ *
+ * @param {HTMLElement} panel holds a `.summary` paragraph and an `ol`
+ * @param {import('./pick-list.js').BuyerRow[]} rows
+ * @param {string} source what the order follows
+ * @param {number} [notInDecks] copies on the list that no deck holds
+ */
+function showOrder(panel, rows, source, notInDecks = 0) {
+  const missing = notInDecks + rows.reduce((sum, { missing }) => sum + missing, 0);
+  panel.querySelector('.summary').textContent =
+    `${countCards(rows.map(({ row }) => row))} cards in the order of ${source}.` +
+    (missing > 0 ? ` ${missing} cards on that list aren't in any deck you've added.` : '');
+  showBuyerOrder(panel.querySelector('ol'), rows);
 }
 
 /** Tab labels, before their card counts are added. */
