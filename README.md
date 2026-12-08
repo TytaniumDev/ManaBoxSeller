@@ -40,8 +40,8 @@ rest) and **Neither buying**.
 
 The page has two views (`js/tabs.js` again). **Decide what to sell** is everything above.
 **Prep for shipment** helps pull the sold cards out of the physical decks (`js/pick-list.js`,
-`js/pick-view.js`). **By deck** shows the cards to pull from one deck, grouped by card type, each labelled with
-its buyer; cards not being sold are folded away. Types come from Scryfall's collection endpoint
+`js/pick-view.js`). **By deck** shows the cards to pull from one deck, grouped by card type, each in a box
+coloured by its buyer (purple CardConduit, light blue Card Kingdom); cards not being sold are folded away. Types come from Scryfall's collection endpoint
 (`lookUpCardTypes` in `js/scryfall.js`, 75 cards per request, only when Prep for shipment is
 open, cached for a month). **CardConduit order** and **Card Kingdom order** list each buyer's cards
 numbered in their CSV's order, each with the deck it's in, so they can be packed in that order.
