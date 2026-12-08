@@ -34,7 +34,21 @@
           <button id="clear" type="button">Clear all</button>
         </div>
 
-        <h2>Card Kingdom is buying</h2>
+        <h2>CardConduit's offer</h2>
+        <p id="offer-summary">
+          To sell to CardConduit first: use Export all (CardConduit CSV), get an estimate on CardConduit,
+          download their CSV of the cards they'll buy, and add it here. Card Kingdom then only gets what
+          CardConduit won't take.
+        </p>
+        <div class="actions">
+          <label class="button">
+            <input id="offer-input" type="file" accept=".csv" hidden />
+            Add CardConduit's offer CSV
+          </label>
+          <button id="remove-offer" type="button" hidden>Remove offer</button>
+        </div>
+
+        <h2 id="selling-heading">Card Kingdom is buying</h2>
         <p id="selling-summary"></p>
         <div class="actions">
           <button id="download" type="button">Download Card Kingdom CSV</button>
@@ -53,7 +67,7 @@
         </table>
 
         <div>
-          <h2>Leftovers for CardConduit</h2>
+          <h2 id="leftovers-heading">Leftovers for CardConduit</h2>
           <p id="leftovers-summary"></p>
           <div class="actions">
             <button id="download-leftovers" type="button">Download leftovers CSV</button>

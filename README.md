@@ -28,6 +28,12 @@ A small static site that converts a [ManaBox](https://manabox.app) export
    "Generic CSV" format (`toCardConduitCsv` in `js/cardconduit.js`: `name`, `scryfall_id`, `set_code`,
    `set`, `collector_number`, `foil`, `quantity`) to upload to CardConduit.
 
+6. **Optionally sell to CardConduit first.** Export all cards in CardConduit's format, get an
+   estimate on CardConduit, and add the CSV of cards they'll buy (`QUANTITY`, `FOIL`, `SCRYFALL_ID`, …)
+   under **CardConduit's offer** (`js/cardconduit-offer.js`). Those copies are matched by Scryfall ID
+   and foil and taken out first, so the Card Kingdom list shows only what CardConduit won't take,
+   and the leftovers become what neither is buying.
+
 A checklist with spinners shows each step while it runs (`js/progress-steps.js`).
 
 You can drop several exports at once, or add more after converting. Each file becomes a deck

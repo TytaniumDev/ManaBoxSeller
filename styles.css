@@ -140,3 +140,13 @@ th[aria-sort='descending'] button::after {
     animation-duration: 2.4s;
   }
 }
+
+label.button {
+  display: inline-block;
+  padding: 8px 16px;
+  border: 1px solid ButtonBorder;
+  border-radius: 4px;
+  background: ButtonFace;
+  color: ButtonText;
+  cursor: pointer;
+}
