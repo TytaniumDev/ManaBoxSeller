@@ -2,12 +2,14 @@ import { readDecks } from './convert.js';
 import { combineDecks, deckName } from './sell-list.js';
 import { StoredCache } from './stored-cache.js';
 import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buylist.js';
-import { toCardKingdomRows, toCardKingdomCsv, toCards } from './card-kingdom.js';
+import { toCardKingdomRows, toCardKingdomCsv, toCards, parseCardKingdomCsv } from './card-kingdom.js';
 import { toCardConduitCsv } from './cardconduit.js';
 import { parseCardConduitOffer, splitByOffer } from './cardconduit-offer.js';
 import { ProgressSteps } from './progress-steps.js';
 import { Tabs } from './tabs.js';
 import { CardList } from './card-list.js';
+import { assignPicks } from './pick-list.js';
+import { showDeckPicks, showBuyerOrder } from './pick-view.js';
 
 const dropZone = document.querySelector('#drop-zone');
 const fileInput = document.querySelector('#file-input');
@@ -24,6 +26,13 @@ const offerInput = document.querySelector('#offer-input');
 const removeOfferButton = document.querySelector('#remove-offer');
 const offerInstructions = offerSummary.textContent.trim();
 const tabs = new Tabs(document.querySelector('#tabs'));
+const cardKingdomCsvInput = document.querySelector('#card-kingdom-csv-input');
+const removeCardKingdomCsvButton = document.querySelector('#remove-card-kingdom-csv');
+const pickDeckSelect = document.querySelector('#pick-deck');
+const pickGroups = document.querySelector('#pick-groups');
+const pickOrderSummary = document.querySelector('#panel-pick-order .summary');
+const pickOrder = document.querySelector('#pick-order');
+new Tabs(document.querySelector('#pick-tabs'));
 /** Most valuable cards first, until a column heading is clicked. */
 const byPrice = { key: 'priceCents', descending: true };
 const lists = {
@@ -64,6 +73,13 @@ let buylist;
  * @type {import('./cardconduit-offer.js').CardConduitOffer | undefined}
  */
 let offer;
+/**
+ * The Card Kingdom CSV that was sent, if added: the Card Kingdom pick order
+ * follows it exactly instead of today's buylist.
+ *
+ * @type {import('./card-kingdom.js').CardKingdomRow[] | undefined}
+ */
+let sentCardKingdomRows;
 
 dropZone.addEventListener('dragover', (event) => {
   event.preventDefault();
@@ -101,6 +117,20 @@ offerInput.addEventListener('change', async () => {
   }
   render();
 });
+cardKingdomCsvInput.addEventListener('change', async () => {
+  const [file] = cardKingdomCsvInput.files;
+  cardKingdomCsvInput.value = '';
+  if (!file) return;
+  const parsed = parseCardKingdomCsv(await file.text());
+  sentCardKingdomRows = parsed.rows;
+  showWarnings(parsed.warnings.map((text) => `${file.name}: ${text}`));
+  render();
+});
+removeCardKingdomCsvButton.addEventListener('click', () => {
+  sentCardKingdomRows = undefined;
+  render();
+});
+pickDeckSelect.addEventListener('change', () => render());
 removeOfferButton.addEventListener('click', () => {
   offer = undefined;
   render();
@@ -108,6 +138,7 @@ removeOfferButton.addEventListener('click', () => {
 clearButton.addEventListener('click', () => {
   decks = [];
   offer = undefined;
+  sentCardKingdomRows = undefined;
   warningList.replaceChildren();
   stepList.hidden = true;
   status.textContent = '';
@@ -202,9 +233,11 @@ function render() {
   offerSummary.textContent = offerInstructions;
   removeOfferButton.hidden = !offer;
   for (const id of ['tab-cardconduit', 'tab-after-cardconduit', 'tab-neither']) tabs.setVisible(id, Boolean(offer));
+  removeCardKingdomCsvButton.hidden = !sentCardKingdomRows;
   if (decks.length === 0) return;
 
   const { cardKingdom, cardConduit, afterCardConduit } = sellLists();
+  showPicks(cardConduit, (afterCardConduit ?? cardKingdom).selling);
   const prices = `near mint, prices from ${buylist.updatedAt ?? 'today'}`;
   showList('cardKingdom', cardKingdom.selling, `${countCards(cardKingdom.selling)} cards for ${formatDollars(cardKingdom.totalCents)} cash (${prices}).`);
   showList('leftovers', cardKingdom.leftovers, `${countCards(cardKingdom.leftovers)} cards Card Kingdom isn't buying. The download is in CardConduit's generic CSV format.`);
@@ -214,6 +247,42 @@ function render() {
   showList('cardConduit', cardConduit.accepted, `${countCards(cardConduit.accepted)} cards worth about ${formatDollars(cardConduit.totalCents)} near mint.`);
   showList('afterCardConduit', afterCardConduit.selling, `${countCards(afterCardConduit.selling)} cards CardConduit won't take that Card Kingdom is buying, for ${formatDollars(afterCardConduit.totalCents)} cash (${prices}).`);
   showList('neither', afterCardConduit.leftovers, `${countCards(afterCardConduit.leftovers)} cards neither CardConduit nor Card Kingdom is buying.`);
+}
+
+/**
+ * Draws the pick lists: what to pull from the chosen deck and where it goes,
+ * and the Card Kingdom list in order with the deck each card is in.
+ *
+ * @param {ReturnType<typeof splitByOffer> | undefined} cardConduit
+ * @param {import('./card-kingdom.js').CardKingdomRow[]} cardKingdomRows today's Card Kingdom list
+ */
+function showPicks(cardConduit, cardKingdomRows) {
+  const buyers = [
+    ...(cardConduit ? [{ name: 'CardConduit', rows: cardConduit.accepted }] : []),
+    { name: 'Card Kingdom', rows: sentCardKingdomRows ?? cardKingdomRows },
+  ];
+  const picks = assignPicks(decks, buyers);
+
+  const chosen = pickDeckSelect.value;
+  pickDeckSelect.replaceChildren(
+    ...picks.decks.map(({ name }) => Object.assign(document.createElement('option'), { value: name, textContent: name })),
+  );
+  if (picks.decks.some(({ name }) => name === chosen)) pickDeckSelect.value = chosen;
+  const deck = picks.decks.find(({ name }) => name === pickDeckSelect.value) ?? picks.decks[0];
+  showDeckPicks(
+    pickGroups,
+    deck.picks,
+    buyers.map(({ name }) => name),
+    cardConduit ? 'Not selling' : 'Leftovers (Card Kingdom isn’t buying)',
+  );
+
+  const order = picks.buyers.at(-1).rows;
+  const missing = order.reduce((sum, { missing }) => sum + missing, 0);
+  const source = sentCardKingdomRows ? 'the Card Kingdom CSV you added' : 'the Card Kingdom list above';
+  pickOrderSummary.textContent =
+    `${countCards(order.map(({ row }) => row))} cards in the order of ${source}.` +
+    (missing > 0 ? ` ${missing} of them aren't in any deck you've added.` : '');
+  showBuyerOrder(pickOrder, order);
 }
 
 /** Tab labels, before their card counts are added. */

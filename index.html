@@ -136,6 +136,31 @@
             <tbody></tbody>
           </table>
         </div>
+        <h2>Pick cards</h2>
+        <p id="pick-summary">
+          Pull the cards you're selling out of each deck, then pack the Card Kingdom ones in the same
+          order as the CSV you sent them. The Card Kingdom order follows the Card Kingdom list above;
+          add the exact CSV you sent to follow that file instead.
+        </p>
+        <div class="actions">
+          <label class="button">
+            <input id="card-kingdom-csv-input" type="file" accept=".csv" hidden />
+            Add the Card Kingdom CSV you sent
+          </label>
+          <button id="remove-card-kingdom-csv" type="button" hidden>Remove Card Kingdom CSV</button>
+        </div>
+        <div id="pick-tabs" class="tabs" role="tablist" aria-label="Pick lists">
+          <button id="tab-pick-decks" type="button" role="tab" aria-controls="panel-pick-decks">By deck</button>
+          <button id="tab-pick-order" type="button" role="tab" aria-controls="panel-pick-order">Card Kingdom order</button>
+        </div>
+        <div id="panel-pick-decks" role="tabpanel" aria-labelledby="tab-pick-decks" tabindex="0">
+          <label>Deck <select id="pick-deck"></select></label>
+          <div id="pick-groups"></div>
+        </div>
+        <div id="panel-pick-order" role="tabpanel" aria-labelledby="tab-pick-order" tabindex="0">
+          <p class="summary"></p>
+          <ol id="pick-order" class="pick-order"></ol>
+        </div>
       </section>
     </main>
   </body>
