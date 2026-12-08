@@ -283,3 +283,15 @@ div.card-image {
 .ship-file p {
   margin: 0 0 8px;
 }
+
+.buyer {
+  margin: 6px 0 0;
+  font-weight: bold;
+  font-size: 1.05em;
+}
+
+.caption.small {
+  margin-top: 2px;
+  font-size: 0.8em;
+  opacity: 0.85;
+}

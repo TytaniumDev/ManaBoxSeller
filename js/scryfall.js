@@ -31,21 +31,11 @@ export async function resolveScryfallIds(cards, fetchFn = fetch, cache = new Map
     printingKey,
   ).map((card) => ({ set: card.setCode.toLowerCase(), collector_number: card.collectorNumber }));
 
-  for (let i = 0; i < identifiers.length; i += BATCH_SIZE) {
-    if (i > 0) await delay(BATCH_DELAY_MS);
-    const response = await fetchFn(COLLECTION_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ identifiers: identifiers.slice(i, i + BATCH_SIZE) }),
+  for (const card of await fetchCollection(identifiers, fetchFn)) {
+    cache.set(printingKey({ setCode: card.set, collectorNumber: card.collector_number }), {
+      id: card.id,
+      set_name: card.set_name,
     });
-    if (!response.ok) throw new Error(`Scryfall request failed (${response.status}).`);
-    const { data } = await response.json();
-    for (const card of data) {
-      cache.set(printingKey({ setCode: card.set, collectorNumber: card.collector_number }), {
-        id: card.id,
-        set_name: card.set_name,
-      });
-    }
   }
 
   const warnings = [];
@@ -59,6 +49,77 @@ export async function resolveScryfallIds(cards, fetchFn = fetch, cache = new Map
     return { ...card, scryfallId: match.id, setName: match.set_name };
   });
   return { cards: resolved, warnings };
+}
+
+/**
+ * Looks up each printing's main card type (see {@link cardType}) by Scryfall
+ * ID, e.g. to group a deck's cards. Types never change, so answers are kept
+ * in `cache` and only unknown IDs are requested, 75 per request.
+ *
+ * @param {string[]} ids
+ * @param {typeof fetch} [fetchFn] injectable for tests
+ * @param {Pick<Map<string, string>, 'has' | 'get' | 'set'>} [cache] Scryfall ID → card type
+ * @returns {Promise<void>} once every ID is in the cache ("Other" if Scryfall doesn't know it)
+ */
+export async function lookUpCardTypes(ids, fetchFn = fetch, cache = new Map()) {
+  const missing = [...new Set(ids)].filter((id) => !cache.has(id));
+  if (missing.length === 0) return;
+  for (const card of await fetchCollection(missing.map((id) => ({ id })), fetchFn)) {
+    cache.set(card.id, cardType(card.type_line ?? card.card_faces?.[0]?.type_line ?? ''));
+  }
+  for (const id of missing) if (!cache.has(id)) cache.set(id, 'Other');
+}
+
+/**
+ * Card types in the order a deck list shows them.
+ */
+export const CARD_TYPES = Object.freeze([
+  'Creature',
+  'Planeswalker',
+  'Battle',
+  'Instant',
+  'Sorcery',
+  'Artifact',
+  'Enchantment',
+  'Land',
+  'Other',
+]);
+
+/**
+ * The one type a card is listed under, from its type line: creatures and
+ * lands win over their other types (an artifact creature is a creature, an
+ * artifact land a land). Double-faced cards go by their front.
+ *
+ * @param {string} typeLine e.g. "Artifact Creature — Golem"
+ */
+export function cardType(typeLine) {
+  const types = typeLine.split(' // ')[0].split(' — ')[0].split(' ');
+  const order = ['Creature', 'Land', ...CARD_TYPES.filter((type) => type !== 'Creature' && type !== 'Land')];
+  return order.find((type) => types.includes(type)) ?? 'Other';
+}
+
+/**
+ * Asks Scryfall's collection endpoint for cards, 75 identifiers per request
+ * and at most ~10 requests a second, as Scryfall asks.
+ *
+ * @param {object[]} identifiers e.g. { id } or { set, collector_number }
+ * @param {typeof fetch} fetchFn
+ * @returns {Promise<any[]>} the cards Scryfall found
+ */
+async function fetchCollection(identifiers, fetchFn) {
+  const cards = [];
+  for (let i = 0; i < identifiers.length; i += BATCH_SIZE) {
+    if (i > 0) await delay(BATCH_DELAY_MS);
+    const response = await fetchFn(COLLECTION_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ identifiers: identifiers.slice(i, i + BATCH_SIZE) }),
+    });
+    if (!response.ok) throw new Error(`Scryfall request failed (${response.status}).`);
+    const { data } = await response.json();
+    cards.push(...data);
+  }
+  return cards;
 }
 
 function printingKey({ setCode, collectorNumber }) {
