@@ -284,10 +284,33 @@ div.card-image {
   margin: 0 0 8px;
 }
 
-.buyer {
-  margin: 6px 0 0;
-  font-weight: bold;
-  font-size: 1.05em;
+/* Each buyer's cards sit in a box of its colour: solid border, see-through fill. */
+.buyer-card-conduit {
+  --buyer-color: 147, 51, 234; /* purple */
+}
+
+.buyer-card-kingdom {
+  --buyer-color: 56, 189, 248; /* light blue */
+}
+
+.card-grid .buyer {
+  padding: 6px 6px 8px;
+  border: 2px solid rgb(var(--buyer-color));
+  border-radius: 10px;
+  background: rgba(var(--buyer-color), 0.18);
+}
+
+.buyer-legend {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+
+.buyer-legend .buyer {
+  padding: 2px 10px;
+  border: 2px solid rgb(var(--buyer-color));
+  border-radius: 999px;
+  background: rgba(var(--buyer-color), 0.18);
 }
 
 .caption.small {

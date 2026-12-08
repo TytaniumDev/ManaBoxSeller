@@ -9,7 +9,7 @@ import { CARD_TYPES } from './scryfall.js';
 
 /**
  * Shows the cards to pull from one deck, grouped by card type, each labelled
- * with the buyer it goes to. The copies no one is buying come last, folded
+ * in a box coloured by the buyer it goes to. The copies no one is buying come last, folded
  * away, since they stay in the deck.
  *
  * @param {HTMLElement} container
@@ -29,7 +29,12 @@ export function showDeckPicks(container, picks, typeOf, unsoldLabel) {
         picks: typed.filter((entry) => entry.type === type).map(({ pick }) => pick),
       })).filter((group) => group.picks.length > 0);
   if (sold.length === 0) groups.push({ title: 'Cards to pull', picks: [] });
+  const legend = Object.assign(document.createElement('p'), { className: 'buyer-legend' });
+  for (const name of new Set(sold.map((pick) => pick.buyer))) {
+    legend.append(Object.assign(document.createElement('span'), { className: `buyer ${buyerClass(name)}`, textContent: name }));
+  }
   container.replaceChildren(
+    legend,
     ...groups.map(({ title, picks }) => pickGroup(document.createElement('section'), title, picks)),
     pickGroup(document.createElement('details'), unsoldLabel, unsold),
   );
@@ -54,8 +59,9 @@ function pickGroup(element, title, picks) {
   grid.append(
     ...sorted.map((pick) => {
       const li = document.createElement('li');
+      if (pick.buyer) li.className = `buyer ${buyerClass(pick.buyer)}`;
+      li.title = pick.buyer ?? '';
       li.append(cardImage(pick.row.printing?.scryfallId, pick.row.name));
-      if (pick.buyer) li.append(Object.assign(document.createElement('p'), { className: 'buyer', textContent: pick.buyer }));
       li.append(cardCaption(pick.row, pick.quantity, { small: Boolean(pick.buyer) }));
       return li;
     }),
@@ -120,6 +126,15 @@ function cardCaption(row, quantity, { small = false } = {}) {
   const name = Object.assign(document.createElement('strong'), { textContent: `${quantity}× ${row.name}` });
   caption.append(name, document.createElement('br'), `${row.edition}${row.foil ? ' · Foil' : ''}`);
   return caption;
+}
+
+/**
+ * The CSS class that colours a buyer's cards, e.g. "buyer-card-kingdom" or "buyer-card-conduit".
+ *
+ * @param {string} buyer
+ */
+function buyerClass(buyer) {
+  return `buyer-${buyer.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase().replaceAll(' ', '-')}`;
 }
 
 /** @param {Array<{ quantity: number }>} picks */
