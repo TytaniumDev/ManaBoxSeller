@@ -311,6 +311,13 @@ div.card-image {
   border: 2px solid rgb(var(--buyer-color));
   border-radius: 999px;
   background: rgba(var(--buyer-color), 0.18);
+  color: inherit;
+  transition: opacity 0.15s;
+}
+
+/* A buyer whose cards are hidden by the other chip's filter. */
+.buyer-legend .buyer.hiding {
+  opacity: 0.3;
 }
 
 .caption.small {

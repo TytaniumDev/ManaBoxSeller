@@ -94,6 +94,8 @@ let sentCardKingdomRows;
 /** Card types by Scryfall ID, kept for a month: a printing's type never changes. */
 const cardTypes = new StoredCache('scryfall-types-v1', 30 * 24 * 60 * 60 * 1000);
 let cardTypesLoading = false;
+/** The buyer whose cards By deck shows alone, if a buyer chip is toggled on. */
+let shownBuyer;
 
 dropZone.addEventListener('dragover', (event) => {
   event.preventDefault();
@@ -311,6 +313,13 @@ function showPicks(cardConduit, cardKingdomRows) {
     deck.picks,
     (id) => (id ? cardTypes.get(id) : 'Other'),
     cardConduit ? 'Not selling' : 'Leftovers (Card Kingdom isn’t buying)',
+    {
+      only: shownBuyer,
+      onChange: (buyer) => {
+        shownBuyer = buyer;
+        render();
+      },
+    },
   );
 
   shipOfferStatus.textContent = cardConduit
