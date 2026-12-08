@@ -268,14 +268,18 @@ div.card-image {
 }
 
 .ship-files {
-  padding: 0;
-  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
 }
 
-.ship-files li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 0;
+.ship-file {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.ship-file h3,
+.ship-file p {
+  margin: 0 0 8px;
 }
