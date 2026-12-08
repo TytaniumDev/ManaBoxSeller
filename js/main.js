@@ -41,6 +41,9 @@ new Tabs(document.querySelector('#views'));
 const shipView = document.querySelector('#view-ship');
 for (const event of ['click', 'focus']) document.querySelector('#tab-ship').addEventListener(event, () => render());
 const pickTabs = new Tabs(document.querySelector('#pick-tabs'));
+const cardSizeInput = document.querySelector('#card-size');
+/** localStorage key for the card size picked on Prep for shipment. */
+const CARD_SIZE_KEY = 'card-size-px';
 /** Most valuable cards first, until a column heading is clicked. */
 const byPrice = { key: 'priceCents', descending: true };
 const lists = {
@@ -126,6 +129,8 @@ removeCardKingdomCsvButton.addEventListener('click', () => {
   render();
 });
 pickDeckSelect.addEventListener('change', () => render());
+cardSizeInput.addEventListener('input', () => setCardSize(cardSizeInput.value));
+setCardSize(readCardSize() ?? cardSizeInput.value);
 removeOfferButton.addEventListener('click', () => {
   offer = undefined;
   render();
@@ -408,6 +413,30 @@ function showDecks() {
       return li;
     }),
   );
+}
+
+/** The card size picked on an earlier visit, if any. */
+function readCardSize() {
+  try {
+    return localStorage.getItem(CARD_SIZE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sizes the card pictures on Prep for shipment and remembers the choice.
+ *
+ * @param {string} pixels
+ */
+function setCardSize(pixels) {
+  cardSizeInput.value = pixels;
+  ship.style.setProperty('--card-width', `${cardSizeInput.value}px`);
+  try {
+    localStorage.setItem(CARD_SIZE_KEY, cardSizeInput.value);
+  } catch {
+    // Storage blocked: the size just won't be remembered.
+  }
 }
 
 /** Past this many warnings, only the first few are listed. */
