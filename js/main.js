@@ -6,7 +6,8 @@ import { toCardKingdomRows, toCardKingdomCsv, toCards } from './card-kingdom.js'
 import { toCardConduitCsv } from './cardconduit.js';
 import { parseCardConduitOffer, splitByOffer } from './cardconduit-offer.js';
 import { ProgressSteps } from './progress-steps.js';
-import { TableSort } from './table-sort.js';
+import { Tabs } from './tabs.js';
+import { CardList } from './card-list.js';
 
 const dropZone = document.querySelector('#drop-zone');
 const fileInput = document.querySelector('#file-input');
@@ -15,24 +16,31 @@ const status = document.querySelector('#status');
 const warningList = document.querySelector('#warnings');
 const result = document.querySelector('#result');
 const deckList = document.querySelector('#decks');
-const sellingSummary = document.querySelector('#selling-summary');
-const sellingTable = document.querySelector('#selling');
-const leftoversSummary = document.querySelector('#leftovers-summary');
-const leftoversTable = document.querySelector('#leftovers');
-const downloadButton = document.querySelector('#download');
-const downloadLeftoversButton = document.querySelector('#download-leftovers');
 const downloadAllCardKingdomButton = document.querySelector('#download-all-card-kingdom');
 const downloadAllCardConduitButton = document.querySelector('#download-all-cardconduit');
 const clearButton = document.querySelector('#clear');
 const offerSummary = document.querySelector('#offer-summary');
 const offerInput = document.querySelector('#offer-input');
 const removeOfferButton = document.querySelector('#remove-offer');
-const sellingHeading = document.querySelector('#selling-heading');
-const leftoversHeading = document.querySelector('#leftovers-heading');
 const offerInstructions = offerSummary.textContent.trim();
+const tabs = new Tabs(document.querySelector('#tabs'));
 /** Most valuable cards first, until a column heading is clicked. */
-const sellingSort = new TableSort(document.querySelector('#selling-table'), render, { key: 'priceCents', descending: true });
-const leftoversSort = new TableSort(document.querySelector('#leftovers-table'), render);
+const byPrice = { key: 'priceCents', descending: true };
+const lists = {
+  cardKingdom: new CardList(document.querySelector('#panel-card-kingdom'), render, {
+    initialSort: byPrice,
+    onDownload: (rows) => download(toCardKingdomCsv(rows), combineDecks(decks).fileName),
+  }),
+  leftovers: new CardList(document.querySelector('#panel-leftovers'), render, {
+    onDownload: (rows) => download(toCardConduitCsv(toCards(rows)), combineDecks(decks).leftoversFileName),
+  }),
+  cardConduit: new CardList(document.querySelector('#panel-cardconduit'), render, { initialSort: byPrice }),
+  afterCardConduit: new CardList(document.querySelector('#panel-after-cardconduit'), render, {
+    initialSort: byPrice,
+    onDownload: (rows) => download(toCardKingdomCsv(rows), combineDecks(decks).afterCardConduitFileName),
+  }),
+  neither: new CardList(document.querySelector('#panel-neither'), render),
+};
 
 /** @type {import('./sell-list.js').Deck[]} */
 let decks = [];
@@ -71,14 +79,6 @@ fileInput.addEventListener('change', () => {
   addFiles([...fileInput.files]);
   fileInput.value = '';
 });
-downloadButton.addEventListener('click', () => {
-  const { selling, fileName } = sellList();
-  download(toCardKingdomCsv(selling), fileName);
-});
-downloadLeftoversButton.addEventListener('click', () => {
-  const { leftovers, leftoversFileName } = sellList();
-  download(toCardConduitCsv(toCards(leftovers)), leftoversFileName);
-});
 downloadAllCardKingdomButton.addEventListener('click', () => {
   const { csv, allCardKingdomFileName } = combineDecks(decks);
   download(csv, allCardKingdomFileName);
@@ -94,6 +94,7 @@ offerInput.addEventListener('change', async () => {
   try {
     const parsed = parseCardConduitOffer(await file.text());
     offer = parsed.offer;
+    tabs.select('tab-after-cardconduit');
     showWarnings(parsed.warnings.map((text) => `${file.name}: ${text}`));
   } catch (error) {
     showWarnings([`${file.name}: ${error.message}`]);
@@ -176,15 +177,16 @@ async function loadBuylist(step) {
 }
 
 /**
- * The combined decks, split first by what CardConduit offered to buy (if
- * their offer was added), then the rest by what Card Kingdom is buying.
+ * The combined decks split by what Card Kingdom is buying and, once
+ * CardConduit's offer is added, what's left for Card Kingdom after
+ * CardConduit takes its cards.
  */
-function sellList() {
-  const combined = combineDecks(decks);
-  const { accepted, rest, totalCents } = offer
-    ? splitByOffer(combined.rows, offer)
-    : { accepted: [], rest: combined.rows, totalCents: 0 };
-  return { ...combined, cardConduit: accepted, cardConduitCents: totalCents, ...splitByBuylist(rest) };
+function sellLists() {
+  const { rows } = combineDecks(decks);
+  const cardKingdom = splitByBuylist(rows);
+  if (!offer) return { cardKingdom };
+  const cardConduit = splitByOffer(rows, offer);
+  return { cardKingdom, cardConduit, afterCardConduit: splitByBuylist(cardConduit.rest) };
 }
 
 function summary() {
@@ -197,24 +199,41 @@ function summary() {
 function render() {
   result.hidden = decks.length === 0;
   showDecks();
-
-  if (decks.length === 0) return;
-  const { cardConduit, cardConduitCents, selling, leftovers, totalCents } = sellList();
-  offerSummary.textContent = offer
-    ? `CardConduit will buy ${countCards(cardConduit)} of your cards, worth about ${formatDollars(cardConduitCents)} near mint. They're left out of the lists below.`
-    : offerInstructions;
+  offerSummary.textContent = offerInstructions;
   removeOfferButton.hidden = !offer;
-  sellingHeading.textContent = offer ? 'Sell to Card Kingdom (CardConduit won’t take these)' : 'Card Kingdom is buying';
-  leftoversHeading.textContent = offer ? 'Neither is buying' : 'Leftovers for CardConduit';
-  sellingSummary.textContent = `${countCards(selling)} cards for ${formatDollars(totalCents)} cash (near mint, prices from ${buylist.updatedAt ?? 'today'}).`;
-  downloadButton.disabled = selling.length === 0;
-  showRows(sellingTable, sellingSort.sort(selling), (row) => [formatDollars(row.priceCents)]);
+  for (const id of ['tab-cardconduit', 'tab-after-cardconduit', 'tab-neither']) tabs.setVisible(id, Boolean(offer));
+  if (decks.length === 0) return;
 
-  leftoversSummary.textContent = offer
-    ? `${countCards(leftovers)} cards neither CardConduit nor Card Kingdom is buying.`
-    : `${countCards(leftovers)} cards Card Kingdom isn't buying, in CardConduit's generic CSV format.`;
-  downloadLeftoversButton.disabled = leftovers.length === 0;
-  showRows(leftoversTable, leftoversSort.sort(leftovers));
+  const { cardKingdom, cardConduit, afterCardConduit } = sellLists();
+  const prices = `near mint, prices from ${buylist.updatedAt ?? 'today'}`;
+  showList('cardKingdom', cardKingdom.selling, `${countCards(cardKingdom.selling)} cards for ${formatDollars(cardKingdom.totalCents)} cash (${prices}).`);
+  showList('leftovers', cardKingdom.leftovers, `${countCards(cardKingdom.leftovers)} cards Card Kingdom isn't buying. The download is in CardConduit's generic CSV format.`);
+  if (!cardConduit) return;
+
+  offerSummary.textContent = `CardConduit will buy ${countCards(cardConduit.accepted)} of your cards, worth about ${formatDollars(cardConduit.totalCents)} near mint.`;
+  showList('cardConduit', cardConduit.accepted, `${countCards(cardConduit.accepted)} cards worth about ${formatDollars(cardConduit.totalCents)} near mint.`);
+  showList('afterCardConduit', afterCardConduit.selling, `${countCards(afterCardConduit.selling)} cards CardConduit won't take that Card Kingdom is buying, for ${formatDollars(afterCardConduit.totalCents)} cash (${prices}).`);
+  showList('neither', afterCardConduit.leftovers, `${countCards(afterCardConduit.leftovers)} cards neither CardConduit nor Card Kingdom is buying.`);
+}
+
+/** Tab labels, before their card counts are added. */
+const TAB_LABELS = Object.freeze({
+  cardKingdom: ['tab-card-kingdom', 'Card Kingdom'],
+  leftovers: ['tab-leftovers', 'Leftovers'],
+  cardConduit: ['tab-cardconduit', 'CardConduit'],
+  afterCardConduit: ['tab-after-cardconduit', 'Rest to Card Kingdom'],
+  neither: ['tab-neither', 'Neither buying'],
+});
+
+/**
+ * @param {keyof typeof lists} name
+ * @param {import('./card-kingdom.js').CardKingdomRow[]} rows
+ * @param {string} summary
+ */
+function showList(name, rows, summary) {
+  lists[name].show(rows, summary);
+  const [tabId, label] = TAB_LABELS[name];
+  document.getElementById(tabId).textContent = `${label} (${countCards(rows)})`;
 }
 
 function showDecks() {
@@ -242,24 +261,6 @@ function showDecks() {
 function showWarnings(warnings) {
   warningList.replaceChildren(
     ...warnings.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
-  );
-}
-
-/**
- * @template {import('./card-kingdom.js').CardKingdomRow} Row
- * @param {HTMLTableSectionElement} body
- * @param {Row[]} rows
- * @param {(row: Row) => Array<string | number>} [extraCells]
- */
-function showRows(body, rows, extraCells = () => []) {
-  body.replaceChildren(
-    ...rows.map((row) => {
-      const tr = document.createElement('tr');
-      for (const value of [row.name, row.edition, row.foil ? 'Yes' : '', row.quantity, ...extraCells(row)]) {
-        tr.append(Object.assign(document.createElement('td'), { textContent: value }));
-      }
-      return tr;
-    }),
   );
 }
 

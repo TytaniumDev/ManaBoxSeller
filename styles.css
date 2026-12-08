@@ -150,3 +150,30 @@ label.button {
   color: ButtonText;
   cursor: pointer;
 }
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs [role='tab'] {
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  padding: 8px 12px;
+  background: none;
+  color: inherit;
+}
+
+.tabs [role='tab'][aria-selected='true'] {
+  border-color: var(--border);
+  border-bottom: 2px solid var(--accent);
+  font-weight: bold;
+}
+
+[role='tabpanel'] {
+  padding-top: 8px;
+}

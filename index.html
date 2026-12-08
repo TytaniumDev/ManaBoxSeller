@@ -37,8 +37,7 @@
         <h2>CardConduit's offer</h2>
         <p id="offer-summary">
           To sell to CardConduit first: use Export all (CardConduit CSV), get an estimate on CardConduit,
-          download their CSV of the cards they'll buy, and add it here. Card Kingdom then only gets what
-          CardConduit won't take.
+          download their CSV of the cards they'll buy, and add it here to see what's left for Card Kingdom.
         </p>
         <div class="actions">
           <label class="button">
@@ -48,31 +47,37 @@
           <button id="remove-offer" type="button" hidden>Remove offer</button>
         </div>
 
-        <h2 id="selling-heading">Card Kingdom is buying</h2>
-        <p id="selling-summary"></p>
-        <div class="actions">
-          <button id="download" type="button">Download Card Kingdom CSV</button>
+        <div id="tabs" class="tabs" role="tablist" aria-label="Sell lists">
+          <button id="tab-card-kingdom" type="button" role="tab" aria-controls="panel-card-kingdom">Card Kingdom</button>
+          <button id="tab-leftovers" type="button" role="tab" aria-controls="panel-leftovers">Leftovers</button>
+          <button id="tab-cardconduit" type="button" role="tab" aria-controls="panel-cardconduit" hidden>CardConduit</button>
+          <button id="tab-after-cardconduit" type="button" role="tab" aria-controls="panel-after-cardconduit" hidden>Rest to Card Kingdom</button>
+          <button id="tab-neither" type="button" role="tab" aria-controls="panel-neither" hidden>Neither buying</button>
         </div>
-        <table id="selling-table">
-          <thead>
-            <tr>
-              <th><button type="button" data-sort="name">Name</button></th>
-              <th><button type="button" data-sort="edition">Set</button></th>
-              <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
-              <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
-              <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
-            </tr>
-          </thead>
-          <tbody id="selling"></tbody>
-        </table>
-
-        <div>
-          <h2 id="leftovers-heading">Leftovers for CardConduit</h2>
-          <p id="leftovers-summary"></p>
+        <div id="panel-card-kingdom" role="tabpanel" aria-labelledby="tab-card-kingdom" tabindex="0">
+          <p class="summary"></p>
           <div class="actions">
-            <button id="download-leftovers" type="button">Download leftovers CSV</button>
+            <button class="download" type="button">Download Card Kingdom CSV</button>
           </div>
-          <table id="leftovers-table">
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="name">Name</button></th>
+                <th><button type="button" data-sort="edition">Set</button></th>
+                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="panel-leftovers" role="tabpanel" aria-labelledby="tab-leftovers" tabindex="0">
+          <p class="summary"></p>
+          <div class="actions">
+            <button class="download" type="button">Download leftovers CSV (CardConduit format)</button>
+          </div>
+          <table>
             <thead>
               <tr>
                 <th><button type="button" data-sort="name">Name</button></th>
@@ -81,7 +86,54 @@
                 <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
               </tr>
             </thead>
-            <tbody id="leftovers"></tbody>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="panel-cardconduit" role="tabpanel" aria-labelledby="tab-cardconduit" tabindex="0">
+          <p class="summary"></p>
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="name">Name</button></th>
+                <th><button type="button" data-sort="edition">Set</button></th>
+                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                <th><button type="button" data-sort="priceCents" data-sort-first="descending">NM value</button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="panel-after-cardconduit" role="tabpanel" aria-labelledby="tab-after-cardconduit" tabindex="0">
+          <p class="summary"></p>
+          <div class="actions">
+            <button class="download" type="button">Download Card Kingdom CSV</button>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="name">Name</button></th>
+                <th><button type="button" data-sort="edition">Set</button></th>
+                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+                <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="panel-neither" role="tabpanel" aria-labelledby="tab-neither" tabindex="0">
+          <p class="summary"></p>
+          <table>
+            <thead>
+              <tr>
+                <th><button type="button" data-sort="name">Name</button></th>
+                <th><button type="button" data-sort="edition">Set</button></th>
+                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+              </tr>
+            </thead>
+            <tbody></tbody>
           </table>
         </div>
       </section>
