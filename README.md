@@ -38,6 +38,14 @@ The lists are in tabs (`js/tabs.js`), each a sortable table with a summary and d
 added, **CardConduit** (what they'll take), **Rest to Card Kingdom** (what Card Kingdom buys of the
 rest) and **Neither buying**.
 
+**Pick cards** helps pull the sold cards out of the physical decks (`js/pick-list.js`,
+`js/pick-view.js`). **By deck** shows one deck's cards grouped by where they go (CardConduit, Card
+Kingdom, or not selling). **Card Kingdom order** lists the Card Kingdom cards numbered in the CSV's
+order, each with the deck it's in, so they can be packed in that order. It follows today's Card
+Kingdom list, or the exact Card Kingdom CSV you sent if you add it (the buylist changes daily).
+Card pictures load straight from Scryfall's image server by Scryfall ID, which costs no Scryfall
+API requests.
+
 A checklist with spinners shows each step while it runs (`js/progress-steps.js`).
 
 You can drop several exports at once, or add more after converting. Each file becomes a deck

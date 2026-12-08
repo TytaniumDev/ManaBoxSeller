@@ -1,4 +1,4 @@
-import { toCsv } from './csv.js';
+import { parseCsv, toCsv } from './csv.js';
 import { productKey } from './card-kingdom-buylist.js';
 
 /**
@@ -87,4 +87,31 @@ export function toCardKingdomCsv(rows) {
  */
 export function toCards(rows) {
   return rows.map((row) => ({ ...row.printing, quantity: row.quantity }));
+}
+
+/**
+ * Reads a Card Kingdom sell-list CSV (as written by {@link toCardKingdomCsv})
+ * back into rows, in the file's order. Lines without a name or a whole
+ * quantity are skipped and reported.
+ *
+ * @param {string} text
+ * @returns {{ rows: CardKingdomRow[], warnings: string[] }}
+ */
+export function parseCardKingdomCsv(text) {
+  const rows = [];
+  const warnings = [];
+  parseCsv(text).forEach(([name = '', edition = '', foil = '', quantity = ''], i) => {
+    const count = Number.parseInt(quantity, 10);
+    if (!name.trim() || !Number.isInteger(count) || count < 1) {
+      warnings.push(`Line ${i + 1}: skipped, needs a name, set, foil and quantity.`);
+      return;
+    }
+    rows.push({
+      name: name.trim(),
+      edition: edition.trim(),
+      foil: ['true', '1', 'yes'].includes(foil.trim().toLowerCase()),
+      quantity: count,
+    });
+  });
+  return { rows, warnings };
 }
