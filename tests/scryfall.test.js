@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveScryfallIds } from '../js/scryfall.js';
+import { resolveScryfallIds, cardType, lookUpCardTypes } from '../js/scryfall.js';
 import { readDecks } from '../js/convert.js';
 import { readSample } from './helpers.js';
 
@@ -80,4 +80,31 @@ test('a CSV export needs no Scryfall requests', async () => {
   const { decks } = await readDecks([{ fileName: 'Blame Game.csv', text: readSample('Blame Game.csv') }], { fetchFn });
   assert.equal(calls.length, 0);
   assert.equal(decks[0].cards.length, 86);
+});
+
+test('cardType picks the type a deck list shows', () => {
+  assert.equal(cardType('Artifact Creature — Golem'), 'Creature');
+  assert.equal(cardType('Artifact Land'), 'Land');
+  assert.equal(cardType('Legendary Enchantment Artifact'), 'Artifact');
+  assert.equal(cardType('Instant // Sorcery'), 'Instant');
+  assert.equal(cardType('Kindred Instant — Rat'), 'Instant');
+  assert.equal(cardType('Legendary Planeswalker — Ajani'), 'Planeswalker');
+  assert.equal(cardType(''), 'Other');
+});
+
+test('lookUpCardTypes asks Scryfall only for IDs it has not seen', async () => {
+  const calls = [];
+  const fetchFn = async (url, options) => {
+    const { identifiers } = JSON.parse(options.body);
+    calls.push(identifiers);
+    const known = { a: 'Creature — Elf', b: 'Land' };
+    const data = identifiers.filter(({ id }) => known[id]).map(({ id }) => ({ id, type_line: known[id] }));
+    return { ok: true, json: async () => ({ data }) };
+  };
+  const cache = new Map([['c', 'Sorcery']]);
+  await lookUpCardTypes(['a', 'b', 'c', 'x', 'a'], fetchFn, cache);
+  assert.deepEqual(calls, [[{ id: 'a' }, { id: 'b' }, { id: 'x' }]]);
+  assert.deepEqual(Object.fromEntries(cache), { c: 'Sorcery', a: 'Creature', b: 'Land', x: 'Other' });
+  await lookUpCardTypes(['a', 'x'], fetchFn, cache);
+  assert.equal(calls.length, 1);
 });

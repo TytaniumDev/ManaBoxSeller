@@ -9,6 +9,7 @@ import { ProgressSteps } from './progress-steps.js';
 import { Tabs } from './tabs.js';
 import { CardList } from './card-list.js';
 import { assignPicks } from './pick-list.js';
+import { lookUpCardTypes } from './scryfall.js';
 import { showDeckPicks, showBuyerOrder } from './pick-view.js';
 
 const dropZone = document.querySelector('#drop-zone');
@@ -37,6 +38,8 @@ const shipCardKingdomStatus = document.querySelector('#ship-card-kingdom-status'
 const cardConduitOrder = document.querySelector('#panel-pick-cardconduit');
 const cardKingdomOrder = document.querySelector('#panel-pick-card-kingdom');
 new Tabs(document.querySelector('#views'));
+const shipView = document.querySelector('#view-ship');
+for (const event of ['click', 'focus']) document.querySelector('#tab-ship').addEventListener(event, () => render());
 const pickTabs = new Tabs(document.querySelector('#pick-tabs'));
 /** Most valuable cards first, until a column heading is clicked. */
 const byPrice = { key: 'priceCents', descending: true };
@@ -85,6 +88,9 @@ let offer;
  * @type {import('./card-kingdom.js').CardKingdomRow[] | undefined}
  */
 let sentCardKingdomRows;
+/** Card types by Scryfall ID, kept for a month: a printing's type never changes. */
+const cardTypes = new StoredCache('scryfall-types-v1', 30 * 24 * 60 * 60 * 1000);
+let cardTypesLoading = false;
 
 dropZone.addEventListener('dragover', (event) => {
   event.preventDefault();
@@ -294,10 +300,11 @@ function showPicks(cardConduit, cardKingdomRows) {
   );
   if (picks.decks.some(({ name }) => name === chosen)) pickDeckSelect.value = chosen;
   const deck = picks.decks.find(({ name }) => name === pickDeckSelect.value) ?? picks.decks[0];
+  if (!shipView.hidden) loadCardTypes(picks.decks);
   showDeckPicks(
     pickGroups,
     deck.picks,
-    buyers.map(({ name }) => name),
+    (id) => (id ? cardTypes.get(id) : 'Other'),
     cardConduit ? 'Not selling' : 'Leftovers (Card Kingdom isn’t buying)',
   );
 
@@ -318,6 +325,32 @@ function showPicks(cardConduit, cardKingdomRows) {
     const notInDecks = countOffered(offer) - countCards(cardConduit.accepted);
     showOrder(cardConduitOrder, picks.buyers[0].rows, "CardConduit's offer CSV", notInDecks);
   }
+}
+
+/**
+ * Looks up the types of every card being sold from the decks, so By deck
+ * can group them, then redraws. Only runs while Prep for shipment is open,
+ * and only asks Scryfall about cards it hasn't seen (75 per request).
+ *
+ * @param {Array<{ picks: import('./pick-list.js').Pick[] }>} deckPicks
+ */
+function loadCardTypes(deckPicks) {
+  const ids = deckPicks
+    .flatMap(({ picks }) => picks)
+    .filter((pick) => pick.buyer !== undefined)
+    .map((pick) => pick.row.printing?.scryfallId)
+    .filter((id) => id && !cardTypes.has(id));
+  if (ids.length === 0 || cardTypesLoading) return;
+  cardTypesLoading = true;
+  lookUpCardTypes(ids, fetch, cardTypes)
+    .catch((error) => {
+      showWarnings([`Couldn't look up card types on Scryfall (${error.message}).`]);
+      for (const id of ids) if (!cardTypes.has(id)) cardTypes.set(id, 'Other');
+    })
+    .finally(() => {
+      cardTypesLoading = false;
+      render();
+    });
 }
 
 /**

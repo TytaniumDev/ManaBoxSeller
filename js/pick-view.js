@@ -1,4 +1,5 @@
 import { cardImageUrl } from './pick-list.js';
+import { CARD_TYPES } from './scryfall.js';
 
 /**
  * Draws the pick lists from {@link import('./pick-list.js').assignPicks}:
@@ -7,17 +8,27 @@ import { cardImageUrl } from './pick-list.js';
  */
 
 /**
- * Shows one deck's picks, a group per buyer, then the copies no one is
- * buying (folded away, since they stay in the deck).
+ * Shows the cards to pull from one deck, grouped by card type, each labelled
+ * with the buyer it goes to. The copies no one is buying come last, folded
+ * away, since they stay in the deck.
  *
  * @param {HTMLElement} container
  * @param {import('./pick-list.js').Pick[]} picks
- * @param {string[]} buyerNames in the order to show them
+ * @param {(scryfallId: string | undefined) => string | undefined} typeOf
+ *   a card's type, or undefined while types are still loading
  * @param {string} unsoldLabel e.g. "Not selling"
  */
-export function showDeckPicks(container, picks, buyerNames, unsoldLabel) {
-  const groups = buyerNames.map((name) => ({ title: name, picks: picks.filter((pick) => pick.buyer === name) }));
+export function showDeckPicks(container, picks, typeOf, unsoldLabel) {
+  const sold = picks.filter((pick) => pick.buyer !== undefined);
   const unsold = picks.filter((pick) => pick.buyer === undefined);
+  const typed = sold.map((pick) => ({ pick, type: typeOf(pick.row.printing?.scryfallId) }));
+  const groups = typed.some(({ type }) => type === undefined)
+    ? [{ title: 'Cards to pull (loading card types…)', picks: sold }]
+    : CARD_TYPES.map((type) => ({
+        title: type === 'Other' ? 'Other' : `${type}s`.replace('Sorcerys', 'Sorceries'),
+        picks: typed.filter((entry) => entry.type === type).map(({ pick }) => pick),
+      })).filter((group) => group.picks.length > 0);
+  if (sold.length === 0) groups.push({ title: 'Cards to pull', picks: [] });
   container.replaceChildren(
     ...groups.map(({ title, picks }) => pickGroup(document.createElement('section'), title, picks)),
     pickGroup(document.createElement('details'), unsoldLabel, unsold),
@@ -35,7 +46,7 @@ function pickGroup(element, title, picks) {
   element.className = 'pick-group';
   element.append(heading);
   if (picks.length === 0) {
-    element.append(Object.assign(document.createElement('p'), { textContent: 'None from this deck.' }));
+    element.append(Object.assign(document.createElement('p'), { textContent: 'Nothing to pull from this deck.' }));
     return element;
   }
   const grid = Object.assign(document.createElement('ul'), { className: 'card-grid' });
@@ -43,7 +54,9 @@ function pickGroup(element, title, picks) {
   grid.append(
     ...sorted.map((pick) => {
       const li = document.createElement('li');
-      li.append(cardImage(pick.row.printing?.scryfallId, pick.row.name), cardCaption(pick.row, pick.quantity));
+      li.append(cardImage(pick.row.printing?.scryfallId, pick.row.name));
+      if (pick.buyer) li.append(Object.assign(document.createElement('p'), { className: 'buyer', textContent: pick.buyer }));
+      li.append(cardCaption(pick.row, pick.quantity, { small: Boolean(pick.buyer) }));
       return li;
     }),
   );
@@ -100,9 +113,10 @@ function cardImage(scryfallId, name) {
 /**
  * @param {import('./card-kingdom.js').CardKingdomRow} row
  * @param {number} quantity
+ * @param {{ small?: boolean }} [options] small under a buyer label
  */
-function cardCaption(row, quantity) {
-  const caption = Object.assign(document.createElement('p'), { className: 'caption' });
+function cardCaption(row, quantity, { small = false } = {}) {
+  const caption = Object.assign(document.createElement('p'), { className: small ? 'caption small' : 'caption' });
   const name = Object.assign(document.createElement('strong'), { textContent: `${quantity}× ${row.name}` });
   caption.append(name, document.createElement('br'), `${row.edition}${row.foil ? ' · Foil' : ''}`);
   return caption;
