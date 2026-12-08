@@ -39,9 +39,15 @@
         <div class="actions">
           <button id="download" type="button">Download Card Kingdom CSV</button>
         </div>
-        <table>
+        <table id="selling-table">
           <thead>
-            <tr><th>Name</th><th>Set</th><th>Foil</th><th>Qty</th><th>Each</th></tr>
+            <tr>
+              <th><button type="button" data-sort="name">Name</button></th>
+              <th><button type="button" data-sort="edition">Set</button></th>
+              <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+              <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+              <th><button type="button" data-sort="priceCents" data-sort-first="descending">Each</button></th>
+            </tr>
           </thead>
           <tbody id="selling"></tbody>
         </table>
@@ -52,9 +58,14 @@
           <div class="actions">
             <button id="download-leftovers" type="button">Download leftovers CSV</button>
           </div>
-          <table>
+          <table id="leftovers-table">
             <thead>
-              <tr><th>Name</th><th>Set</th><th>Foil</th><th>Qty</th></tr>
+              <tr>
+                <th><button type="button" data-sort="name">Name</button></th>
+                <th><button type="button" data-sort="edition">Set</button></th>
+                <th><button type="button" data-sort="foil" data-sort-first="descending">Foil</button></th>
+                <th><button type="button" data-sort="quantity" data-sort-first="descending">Qty</button></th>
+              </tr>
             </thead>
             <tbody id="leftovers"></tbody>
           </table>
