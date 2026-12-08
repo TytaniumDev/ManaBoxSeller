@@ -17,10 +17,16 @@ import { CARD_TYPES } from './scryfall.js';
  * @param {(scryfallId: string | undefined) => string | undefined} typeOf
  *   a card's type, or undefined while types are still loading
  * @param {string} unsoldLabel e.g. "Not selling"
+ * @param {object} [filter] the buyer chips above the cards toggle a filter
+ * @param {string} [filter.only] show only this buyer's cards
+ * @param {(buyer: string | undefined) => void} [filter.onChange] called with the
+ *   buyer to show only, or undefined to show everything again
  */
-export function showDeckPicks(container, picks, typeOf, unsoldLabel) {
-  const sold = picks.filter((pick) => pick.buyer !== undefined);
-  const unsold = picks.filter((pick) => pick.buyer === undefined);
+export function showDeckPicks(container, picks, typeOf, unsoldLabel, { only, onChange } = {}) {
+  const buyers = [...new Set(picks.map((pick) => pick.buyer).filter((buyer) => buyer !== undefined))];
+  const shown = buyers.includes(only) ? only : undefined;
+  const sold = picks.filter((pick) => pick.buyer !== undefined && (shown === undefined || pick.buyer === shown));
+  const unsold = shown === undefined ? picks.filter((pick) => pick.buyer === undefined) : [];
   const typed = sold.map((pick) => ({ pick, type: typeOf(pick.row.printing?.scryfallId) }));
   const groups = typed.some(({ type }) => type === undefined)
     ? [{ title: 'Cards to pull (loading card types…)', picks: sold }]
@@ -30,13 +36,22 @@ export function showDeckPicks(container, picks, typeOf, unsoldLabel) {
       })).filter((group) => group.picks.length > 0);
   if (sold.length === 0) groups.push({ title: 'Cards to pull', picks: [] });
   const legend = Object.assign(document.createElement('p'), { className: 'buyer-legend' });
-  for (const name of new Set(sold.map((pick) => pick.buyer))) {
-    legend.append(Object.assign(document.createElement('span'), { className: `buyer ${buyerClass(name)}`, textContent: name }));
+  for (const name of buyers) {
+    const chip = Object.assign(document.createElement('button'), {
+      type: 'button',
+      className: `buyer ${buyerClass(name)}`,
+      textContent: name,
+      title: shown === name ? 'Show every buyer’s cards' : `Show only ${name}’s cards`,
+      onclick: () => onChange?.(shown === name ? undefined : name),
+    });
+    chip.setAttribute('aria-pressed', String(shown === name));
+    if (shown !== undefined && shown !== name) chip.classList.add('hiding');
+    legend.append(chip);
   }
   container.replaceChildren(
     legend,
     ...groups.map(({ title, picks }) => pickGroup(document.createElement('section'), title, picks)),
-    pickGroup(document.createElement('details'), unsoldLabel, unsold),
+    ...(shown === undefined ? [pickGroup(document.createElement('details'), unsoldLabel, unsold)] : []),
   );
 }
 
