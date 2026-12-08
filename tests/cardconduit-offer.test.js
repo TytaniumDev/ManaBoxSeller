@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered } from '../js/cardconduit-offer.js';
+import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered, isCardConduitOffer } from '../js/cardconduit-offer.js';
 import { productKey } from '../js/card-kingdom-buylist.js';
 import { readSample } from './helpers.js';
 
@@ -65,4 +65,10 @@ test("inOfferOrder puts rows in the offer CSV's order", () => {
   const rows = [row('A', 'a', true), row('Z', 'z'), row('B', 'b')];
   assert.deepEqual(inOfferOrder(rows, offer).map((r) => r.name), ['B', 'A', 'Z']);
   assert.equal(countOffered(offer), 3);
+});
+
+test('isCardConduitOffer tells an offer from a Card Kingdom CSV', () => {
+  assert.equal(isCardConduitOffer(readSample('CardConduit offer.csv')), true);
+  assert.equal(isCardConduitOffer('Shock,Bloomburrow,FALSE,1\n'), false);
+  assert.equal(isCardConduitOffer(''), false);
 });

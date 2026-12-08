@@ -152,20 +152,24 @@
             Pull the cards you're selling out of each deck, then pack each buyer's cards in the same order
             as the CSV you sent them.
           </p>
-          <ul class="ship-files">
-            <li>
-              <span id="ship-offer-status"></span>
+          <div class="ship-files">
+            <div class="ship-file">
+              <h3>CardConduit</h3>
+              <p id="ship-offer-status"></p>
               <label class="button" for="offer-input">Add CardConduit's offer CSV</label>
-            </li>
-            <li>
-              <span id="ship-card-kingdom-status"></span>
-              <label class="button">
-                <input id="card-kingdom-csv-input" type="file" accept=".csv" hidden />
-                Add the Card Kingdom CSV you sent
-              </label>
-              <button id="remove-card-kingdom-csv" type="button" hidden>Remove</button>
-            </li>
-          </ul>
+            </div>
+            <div class="ship-file">
+              <h3>Card Kingdom</h3>
+              <p id="ship-card-kingdom-status"></p>
+              <div class="actions">
+                <label class="button">
+                  <input id="card-kingdom-csv-input" type="file" accept=".csv" hidden />
+                  Add the Card Kingdom CSV you sent
+                </label>
+                <button id="remove-card-kingdom-csv" type="button" hidden>Remove</button>
+              </div>
+            </div>
+          </div>
           <div id="pick-tabs" class="tabs" role="tablist" aria-label="Pick lists">
             <button id="tab-pick-decks" type="button" role="tab" aria-controls="panel-pick-decks">By deck</button>
             <button id="tab-pick-cardconduit" type="button" role="tab" aria-controls="panel-pick-cardconduit" hidden>CardConduit order</button>

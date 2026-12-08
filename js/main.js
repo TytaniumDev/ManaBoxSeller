@@ -4,7 +4,7 @@ import { StoredCache } from './stored-cache.js';
 import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buylist.js';
 import { toCardKingdomRows, toCardKingdomCsv, toCards, parseCardKingdomCsv } from './card-kingdom.js';
 import { toCardConduitCsv } from './cardconduit.js';
-import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered } from './cardconduit-offer.js';
+import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered, isCardConduitOffer } from './cardconduit-offer.js';
 import { ProgressSteps } from './progress-steps.js';
 import { Tabs } from './tabs.js';
 import { CardList } from './card-list.js';
@@ -108,29 +108,13 @@ downloadAllCardConduitButton.addEventListener('click', () => {
   const { rows, allCardConduitFileName } = combineDecks(decks);
   download(toCardConduitCsv(toCards(rows)), allCardConduitFileName);
 });
-offerInput.addEventListener('change', async () => {
-  const [file] = offerInput.files;
-  offerInput.value = '';
-  if (!file) return;
-  try {
-    const parsed = parseCardConduitOffer(await file.text());
-    offer = parsed.offer;
-    tabs.select('tab-after-cardconduit');
-    showWarnings(parsed.warnings.map((text) => `${file.name}: ${text}`));
-  } catch (error) {
-    showWarnings([`${file.name}: ${error.message}`]);
-  }
-  render();
-});
-cardKingdomCsvInput.addEventListener('change', async () => {
-  const [file] = cardKingdomCsvInput.files;
-  cardKingdomCsvInput.value = '';
-  if (!file) return;
-  const parsed = parseCardKingdomCsv(await file.text());
-  sentCardKingdomRows = parsed.rows;
-  showWarnings(parsed.warnings.map((text) => `${file.name}: ${text}`));
-  render();
-});
+for (const input of [offerInput, cardKingdomCsvInput]) {
+  input.addEventListener('change', () => {
+    const files = [...input.files];
+    input.value = '';
+    addSentCsvs(files);
+  });
+}
 removeCardKingdomCsvButton.addEventListener('click', () => {
   sentCardKingdomRows = undefined;
   render();
@@ -210,6 +194,39 @@ async function loadBuylist(step) {
       throw new Error(`Couldn't download Card Kingdom's buylist (${error.message}).`);
     }
   });
+}
+
+/**
+ * Adds the CSVs sent to the buyers, whichever button they came through:
+ * CardConduit's offer (it has a header naming SCRYFALL_ID) or the headerless
+ * Card Kingdom CSV.
+ *
+ * @param {File[]} files
+ */
+async function addSentCsvs(files) {
+  const warnings = [];
+  for (const file of files) {
+    const text = await file.text();
+    try {
+      if (isCardConduitOffer(text)) {
+        const parsed = parseCardConduitOffer(text);
+        offer = parsed.offer;
+        tabs.select('tab-after-cardconduit');
+        warnings.push(...parsed.warnings.map((warning) => `${file.name}: ${warning}`));
+      } else {
+        const parsed = parseCardKingdomCsv(text);
+        if (parsed.rows.length === 0) {
+          throw new Error("This isn't a CardConduit offer CSV or a Card Kingdom CSV.");
+        }
+        sentCardKingdomRows = parsed.rows;
+        warnings.push(...parsed.warnings.map((warning) => `${file.name}: ${warning}`));
+      }
+    } catch (error) {
+      warnings.push(`${file.name}: ${error.message}`);
+    }
+  }
+  showWarnings(warnings);
+  render();
 }
 
 /**
@@ -360,10 +377,17 @@ function showDecks() {
   );
 }
 
+/** Past this many warnings, only the first few are listed. */
+const MAX_WARNINGS = 8;
+
 /** @param {string[]} warnings */
 function showWarnings(warnings) {
+  const shown = warnings.length > MAX_WARNINGS ? warnings.slice(0, MAX_WARNINGS - 1) : warnings;
+  const more = warnings.length - shown.length;
   warningList.replaceChildren(
-    ...warnings.map((text) => Object.assign(document.createElement('li'), { textContent: text })),
+    ...[...shown, ...(more > 0 ? [`…and ${more} more like these.`] : [])].map((text) =>
+      Object.assign(document.createElement('li'), { textContent: text }),
+    ),
   );
 }
 

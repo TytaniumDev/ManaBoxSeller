@@ -24,6 +24,17 @@ const COLUMNS = Object.freeze({
  */
 
 /**
+ * Whether a CSV looks like CardConduit's offer: its header names every
+ * column this parser reads.
+ *
+ * @param {string} text
+ */
+export function isCardConduitOffer(text) {
+  const [header = []] = parseCsv(text);
+  return Object.values(COLUMNS).every((column) => header.includes(column));
+}
+
+/**
  * Parses the CSV CardConduit gives back after an estimate: the cards it will
  * buy, with columns QUANTITY, NM_VALUE, SET_CODE, SET_NAME, NAME, RARITY,
  * COLLECTOR_NUMBER., FOIL ("FOIL" or empty), NOTES and SCRYFALL_ID. Only
