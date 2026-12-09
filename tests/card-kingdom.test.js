@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { toCardKingdomRows, toCardKingdomCsv, toCards } from '../js/card-kingdom.js';
+import { toCardKingdomRows, toCardKingdomCsv, toCards, parseCardKingdomCsv, inCardKingdomOrder } from '../js/card-kingdom.js';
 import { productKey, indexBuylist } from '../js/card-kingdom-buylist.js';
 import { parseManaboxCsv } from '../js/manabox-csv.js';
 import { parseManaboxTxt } from '../js/manabox-txt.js';
@@ -96,4 +96,13 @@ test('toCards turns rows back into their ManaBox cards with each row\'s quantity
   const printing = { name: 'Shock', setCode: 'M21', collectorNumber: '159', finish: 'normal' };
   const rows = [{ name: 'Shock', edition: 'Core Set 2021', foil: false, quantity: 3, printing }];
   assert.deepEqual(toCards(rows), [{ ...printing, quantity: 3 }]);
+});
+
+test("sorts rows in the order Card Kingdom lists an imported sell order", () => {
+  const { rows } = parseCardKingdomCsv(readSample('SellingToCardKingdom.csv'));
+  const described = inCardKingdomOrder(rows).map(
+    (row) => `${row.edition}${row.foil ? ' Foil' : ''}: ${row.name}`,
+  );
+  const expected = readSample('card-kingdom-order.txt').trim().split('\n');
+  assert.deepEqual(described, expected);
 });
