@@ -13,10 +13,14 @@ import { productKey } from './card-kingdom-buylist.js';
  * @typedef {object} ReceiptLine
  * @property {string} description e.g. "Foundations: Swamp (0286)"
  * @property {number} quantity
+ * @property {boolean} foil       the edition ends in " Foil", e.g. "Secrets of Strixhaven Foil: Skycoach Conductor"
  */
 
 /** "<description> <qty> <price> <total>", the prices with or without "$". */
 const CARD_LINE = /^(.+?)\s+(\d+)\s+\$?\d[\d,]*\.\d\d\s+\$?\d[\d,]*\.\d\d$/;
+
+/** Card Kingdom writes foils as "<edition> Foil: <title>". */
+const FOIL = / Foil: /;
 
 /**
  * Reads the card lines of a receipt, in the receipt's order.
@@ -28,7 +32,10 @@ export function parseReceipt(text) {
   const lines = [];
   for (const line of text.split(/\r?\n/)) {
     const match = CARD_LINE.exec(line.trim());
-    if (match && match[1].includes(': ')) lines.push({ description: match[1].trim(), quantity: Number(match[2]) });
+    if (match && match[1].includes(': ')) {
+      const description = match[1].trim();
+      lines.push({ description, quantity: Number(match[2]), foil: FOIL.test(description) });
+    }
   }
   return lines;
 }
