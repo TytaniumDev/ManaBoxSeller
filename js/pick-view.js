@@ -119,20 +119,24 @@ export function showBuyerOrder(list, rows) {
 
 /**
  * Shows a Card Kingdom receipt's cards as a grid in the receipt's order,
- * each numbered, with its quantity when it's more than one.
+ * each numbered, with its quantity when it's more than one and a label on foils.
  *
  * @param {HTMLOListElement} list
  * @param {Array<import('./card-kingdom-receipt.js').ReceiptLine & { scryfallId?: string }>} cards
  */
 export function showReceiptCards(list, cards) {
   list.replaceChildren(
-    ...cards.map(({ description, quantity, scryfallId }, i) => {
+    ...cards.map(({ description, quantity, foil, scryfallId }, i) => {
       const li = Object.assign(document.createElement('li'), { title: description });
       const badge = Object.assign(document.createElement('span'), {
         className: 'position',
         textContent: quantity > 1 ? `${i + 1} · ${quantity}×` : `${i + 1}`,
       });
       li.append(cardImage(scryfallId, description), badge);
+      if (foil) {
+        li.classList.add('foil');
+        li.append(Object.assign(document.createElement('span'), { className: 'foil-label', textContent: 'Foil' }));
+      }
       return li;
     }),
   );

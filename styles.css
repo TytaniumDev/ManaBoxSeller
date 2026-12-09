@@ -369,3 +369,20 @@ main:has(#view-receipt:not([hidden])) {
   font-size: 0.85em;
   font-weight: bold;
 }
+
+.receipt-grid li.foil .card-image {
+  outline: 3px solid #b48cff;
+  outline-offset: 2px;
+}
+
+.receipt-grid .foil-label {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #ff7eb3, #ffd36e, #7ef0c6, #7ab8ff, #c38bff);
+  color: #000;
+  font-size: 0.85em;
+  font-weight: bold;
+}

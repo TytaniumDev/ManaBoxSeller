@@ -9,18 +9,27 @@ const product = (title, edition) => ({ title, edition, priceCents: 10, buyQuanti
 test('parseReceipt reads every card line in order and skips the header and totals', () => {
   const lines = parseReceipt(readSample('card-kingdom-receipt.txt'));
   assert.equal(lines.length, 138);
-  assert.deepEqual(lines[0], { description: 'Aetherdrift: Gonti, Night Minister', quantity: 1 });
+  assert.deepEqual(lines[0], { description: 'Aetherdrift: Gonti, Night Minister', quantity: 1, foil: false });
   assert.deepEqual(lines[1], {
     description: 'Avatar: The Last Airbender Eternal-Legal Foil: Chakra Meditation',
     quantity: 1,
+    foil: true,
   });
+  assert.deepEqual(
+    lines.filter((line) => line.foil).map((line) => line.description),
+    [
+      'Avatar: The Last Airbender Eternal-Legal Foil: Chakra Meditation',
+      'Murders at Karlov Manor Commander Decks Foil: Nelly Borca, Impulsive Accuser',
+      'Secrets of Strixhaven Foil: Skycoach Conductor',
+    ],
+  );
   assert.equal(lines.at(-1).description, 'Tarkir: Dragonstorm: Tersa Lightshatter');
   assert.ok(lines.every((line) => !/Subtotal|Total|Store Credit|Description/.test(line.description)));
 });
 
 test('parseReceipt accepts spaces instead of tabs, dollar signs and quantities above 1', () => {
   const lines = parseReceipt('Foundations: Swamp (0286)   3   $0.50   $1.50\nSubtotal 1.50');
-  assert.deepEqual(lines, [{ description: 'Foundations: Swamp (0286)', quantity: 3 }]);
+  assert.deepEqual(lines, [{ description: 'Foundations: Swamp (0286)', quantity: 3, foil: false }]);
 });
 
 test('matchReceipt finds printings by edition, foil and title, keeping the receipt order', () => {
