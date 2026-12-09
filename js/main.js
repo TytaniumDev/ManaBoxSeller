@@ -10,7 +10,8 @@ import { Tabs } from './tabs.js';
 import { CardList } from './card-list.js';
 import { assignPicks } from './pick-list.js';
 import { lookUpCardTypes } from './scryfall.js';
-import { showDeckPicks, showBuyerOrder } from './pick-view.js';
+import { showDeckPicks, showBuyerOrder, showReceiptCards } from './pick-view.js';
+import { parseReceipt, indexByReceiptDescription, matchReceipt } from './card-kingdom-receipt.js';
 
 const dropZone = document.querySelector('#drop-zone');
 const fileInput = document.querySelector('#file-input');
@@ -37,12 +38,17 @@ const shipOfferStatus = document.querySelector('#ship-offer-status');
 const shipCardKingdomStatus = document.querySelector('#ship-card-kingdom-status');
 const cardConduitOrder = document.querySelector('#panel-pick-cardconduit');
 const cardKingdomOrder = document.querySelector('#panel-pick-card-kingdom');
+const receiptForm = document.querySelector('#receipt-form');
+const receiptText = document.querySelector('#receipt-text');
+const receiptSteps = document.querySelector('#receipt-steps');
+const receiptStatus = document.querySelector('#receipt-status');
+const receiptCards = document.querySelector('#receipt-cards');
 new Tabs(document.querySelector('#views'));
 const shipView = document.querySelector('#view-ship');
 for (const event of ['click', 'focus']) document.querySelector('#tab-ship').addEventListener(event, () => render());
 const pickTabs = new Tabs(document.querySelector('#pick-tabs'));
-const cardSizeInput = document.querySelector('#card-size');
-/** localStorage key for the card size picked on Prep for shipment. */
+const cardSizeInputs = [...document.querySelectorAll('.card-size input')];
+/** localStorage key for the card size picked on Prep for shipment and Card Kingdom receipt. */
 const CARD_SIZE_KEY = 'card-size-px';
 /** Most valuable cards first, until a column heading is clicked. */
 const byPrice = { key: 'priceCents', descending: true };
@@ -77,6 +83,13 @@ const idCache = new StoredCache('scryfall-ids-v1', 7 * 24 * 60 * 60 * 1000);
  * @type {import('./card-kingdom-buylist.js').Buylist | undefined}
  */
 let buylist;
+/**
+ * Receipt descriptions to Scryfall IDs, built from the buylist the first
+ * time a receipt is shown.
+ *
+ * @type {Map<string, string> | undefined}
+ */
+let receiptIndex;
 /**
  * The cards CardConduit offered to buy, if their CSV was added. Card Kingdom
  * then only gets what CardConduit won't take.
@@ -131,8 +144,12 @@ removeCardKingdomCsvButton.addEventListener('click', () => {
   render();
 });
 pickDeckSelect.addEventListener('change', () => render());
-cardSizeInput.addEventListener('input', () => setCardSize(cardSizeInput.value));
-setCardSize(readCardSize() ?? cardSizeInput.value);
+for (const input of cardSizeInputs) input.addEventListener('input', () => setCardSize(input.value));
+setCardSize(readCardSize() ?? cardSizeInputs[0].value);
+receiptForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  showReceipt(receiptText.value);
+});
 removeOfferButton.addEventListener('click', () => {
   offer = undefined;
   render();
@@ -192,6 +209,40 @@ async function addFiles(files) {
   }
   render();
   status.textContent = summary();
+}
+
+/**
+ * Shows a pasted Card Kingdom receipt's cards in its order, finding each
+ * printing in Card Kingdom's buylist (downloaded first if needed).
+ *
+ * @param {string} text
+ */
+async function showReceipt(text) {
+  const lines = parseReceipt(text);
+  if (lines.length === 0) {
+    receiptSteps.hidden = true;
+    receiptCards.replaceChildren();
+    receiptStatus.textContent = 'No cards found. Paste the receipt’s table, from Description down to Total.';
+    return;
+  }
+  receiptStatus.textContent = '';
+  const steps = new ProgressSteps(receiptSteps);
+  const buylistStep = steps.add(
+    buylist ? 'Card Kingdom buylist already downloaded' : 'Download Card Kingdom buylist (about 10 MB)',
+  );
+  try {
+    await loadBuylist(buylistStep);
+  } catch (error) {
+    receiptStatus.textContent = `${error.message} Try again.`;
+    return;
+  }
+  receiptIndex ??= indexByReceiptDescription(buylist.products);
+  const cards = matchReceipt(lines, receiptIndex);
+  showReceiptCards(receiptCards, cards);
+  const missing = cards.filter((card) => !card.scryfallId).length;
+  receiptStatus.textContent =
+    `${countCards(cards)} cards in receipt order.` +
+    (missing > 0 ? ` ${missing} not found in Card Kingdom’s list, shown by name.` : '');
 }
 
 /** @param {import('./progress-steps.js').Step} step */
@@ -434,15 +485,16 @@ function readCardSize() {
 }
 
 /**
- * Sizes the card pictures on Prep for shipment and remembers the choice.
+ * Sizes the card pictures on every view, keeps the sliders in step and
+ * remembers the choice.
  *
  * @param {string} pixels
  */
 function setCardSize(pixels) {
-  cardSizeInput.value = pixels;
-  ship.style.setProperty('--card-width', `${cardSizeInput.value}px`);
+  for (const input of cardSizeInputs) input.value = pixels;
+  document.querySelector('main').style.setProperty('--card-width', `${cardSizeInputs[0].value}px`);
   try {
-    localStorage.setItem(CARD_SIZE_KEY, cardSizeInput.value);
+    localStorage.setItem(CARD_SIZE_KEY, cardSizeInputs[0].value);
   } catch {
     // Storage blocked: the size just won't be remembered.
   }

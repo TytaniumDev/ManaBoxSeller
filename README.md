@@ -38,6 +38,11 @@ The lists are in tabs (`js/tabs.js`), each a sortable table with a summary and d
 added, **CardConduit** (what they'll take), **Rest to Card Kingdom** (what Card Kingdom buys of the
 rest) and **Neither buying**.
 
+**Card Kingdom receipt** is a standalone tab: paste the table from a Card Kingdom sell-order receipt and
+it shows every card's picture in a grid, numbered in the receipt's order. Each line
+(`<edition>[ Foil]: <title>`) is matched to its printing through the same buylist download
+(`js/card-kingdom-receipt.js`), so it makes no Scryfall API requests.
+
 The page has two views (`js/tabs.js` again). **Decide what to sell** is everything above.
 **Prep for shipment** helps pull the sold cards out of the physical decks (`js/pick-list.js`,
 `js/pick-view.js`). **By deck** shows the cards to pull from one deck, grouped by card type, each in a box

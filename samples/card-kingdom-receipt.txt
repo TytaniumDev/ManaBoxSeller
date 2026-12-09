@@ -1,0 +1,143 @@
+Description	Qty	NM Price	Total
+Aetherdrift: Gonti, Night Minister	1	0.45	0.45
+Avatar: The Last Airbender Eternal-Legal Foil: Chakra Meditation	1	0.15	0.15
+Foundations: Swamp (0286)	1	0.50	0.50
+Lorwyn Eclipsed: Ashling, Rekindled	1	0.17	0.17
+March of the Machine Commander Decks: Arcane Signet	1	0.40	0.40
+March of the Machine Commander Decks: Brass's Bounty	1	0.25	0.25
+March of the Machine Commander Decks: Chaos Warp	1	0.52	0.52
+March of the Machine Commander Decks: Cinder Glade	1	0.08	0.08
+March of the Machine Commander Decks: Command Tower	1	0.06	0.06
+March of the Machine Commander Decks: Cutthroat Negotiator	1	0.09	0.09
+March of the Machine Commander Decks: Exotic Orchard	1	0.15	0.15
+March of the Machine Commander Decks: Fiery Confluence	1	0.30	0.30
+March of the Machine Commander Decks: Frontier Bivouac	1	0.08	0.08
+March of the Machine Commander Decks: Game Trail	1	0.15	0.15
+March of the Machine Commander Decks: Gilded Goose	1	0.32	0.32
+March of the Machine Commander Decks: Gruul Signet	1	0.40	0.40
+March of the Machine Commander Decks: Ichor Elixir	1	0.04	0.04
+March of the Machine Commander Decks: Imprisoned in the Moon	1	0.07	0.07
+March of the Machine Commander Decks: Inspiring Statuary	1	0.24	0.24
+March of the Machine Commander Decks: Path of Ancestry	1	0.05	0.05
+March of the Machine Commander Decks: Path of the Animist	1	0.25	0.25
+March of the Machine Commander Decks: Perplexing Test	1	0.24	0.24
+March of the Machine Commander Decks: Rashmi and Ragavan	1	0.15	0.15
+March of the Machine Commander Decks: Replicating Ring	1	0.17	0.17
+March of the Machine Commander Decks: Rise and Shine	1	0.24	0.24
+March of the Machine Commander Decks: Saheeli, Sublime Artificer	1	0.05	0.05
+March of the Machine Commander Decks: Schema Thief	1	0.18	0.18
+March of the Machine Commander Decks: Sharding Sphinx	1	0.08	0.08
+March of the Machine Commander Decks: Simic Growth Chamber	1	0.08	0.08
+March of the Machine Commander Decks: Simic Signet	1	0.18	0.18
+March of the Machine Commander Decks: Spine of Ish Sah	1	0.11	0.11
+March of the Machine Commander Decks: Temple of Abandon	1	0.03	0.03
+March of the Machine Commander Decks: Temple of Epiphany	1	0.06	0.06
+March of the Machine Commander Decks: Thopter Assembly	1	0.07	0.07
+March of the Machine Commander Decks: Thopter Spy Network	1	0.32	0.32
+Marvel Super Heroes: Captain America, Wings of Freedom	1	0.04	0.04
+Marvel Super Heroes: The Sentry, Golden Guardian	1	0.08	0.08
+Modern Horizons 3 Commander Decks: Arcane Signet	1	0.40	0.40
+Modern Horizons 3 Commander Decks: Avenger of Zendikar	1	0.38	0.38
+Modern Horizons 3 Commander Decks: Basilisk Gate	1	0.11	0.11
+Modern Horizons 3 Commander Decks: Beast Within	1	0.52	0.52
+Modern Horizons 3 Commander Decks: Blast Zone	1	0.09	0.09
+Modern Horizons 3 Commander Decks: Chromatic Lantern	1	0.40	0.40
+Modern Horizons 3 Commander Decks: Cloudpost	1	0.08	0.08
+Modern Horizons 3 Commander Decks: Command Tower	1	0.11	0.11
+Modern Horizons 3 Commander Decks: Curse of the Swine	1	0.06	0.06
+Modern Horizons 3 Commander Decks: Drown in Dreams	1	0.23	0.23
+Modern Horizons 3 Commander Decks: Eureka Moment	1	0.02	0.02
+Modern Horizons 3 Commander Decks: Evacuation	1	0.11	0.11
+Modern Horizons 3 Commander Decks: Finale of Revelation	1	0.17	0.17
+Modern Horizons 3 Commander Decks: Flooded Grove	1	0.24	0.24
+Modern Horizons 3 Commander Decks: Fog Bank	1	0.01	0.01
+Modern Horizons 3 Commander Decks: Harmonize	1	0.04	0.04
+Modern Horizons 3 Commander Decks: Hashep Oasis	1	0.03	0.03
+Modern Horizons 3 Commander Decks: Hydra Broodmaster	1	0.06	0.06
+Modern Horizons 3 Commander Decks: Hydroid Krasis	1	0.20	0.20
+Modern Horizons 3 Commander Decks: Lair of the Hydra	1	0.08	0.08
+Modern Horizons 3 Commander Decks: Lush Oasis	1	0.03	0.03
+Modern Horizons 3 Commander Decks: Mirage Mirror	1	0.09	0.09
+Modern Horizons 3 Commander Decks: Oblivion Stone	1	0.05	0.05
+Modern Horizons 3 Commander Decks: Overflowing Basin	1	0.03	0.03
+Modern Horizons 3 Commander Decks: Poison Dart Frog	1	0.06	0.06
+Modern Horizons 3 Commander Decks: Rampant Frogantua	1	0.11	0.11
+Modern Horizons 3 Commander Decks: Simic Growth Chamber	1	0.09	0.09
+Modern Horizons 3 Commander Decks: Skullwinder	1	0.02	0.02
+Modern Horizons 3 Commander Decks: Sunken Palace	1	0.24	0.24
+Modern Horizons 3 Commander Decks: Sylvan Scrying	1	0.05	0.05
+Modern Horizons 3 Commander Decks: Tatyova, Benthic Druid	1	0.03	0.03
+Modern Horizons 3 Commander Decks: Thespian's Stage	1	0.20	0.20
+Modern Horizons 3 Commander Decks: Trenchpost	1	0.04	0.04
+Modern Horizons 3 Commander Decks: Urban Evolution	1	0.04	0.04
+Modern Horizons 3 Commander Decks: Urza's Mine	1	0.30	0.30
+Modern Horizons 3 Commander Decks: Urza's Tower	1	0.33	0.33
+Modern Horizons 3 Commander Decks: Vineglimmer Snarl	1	0.03	0.03
+Modern Horizons 3 Commander Decks: Volatile Fault	1	0.05	0.05
+Murders at Karlov Manor: Escape Tunnel	1	0.03	0.03
+Murders at Karlov Manor Commander Decks Foil: Nelly Borca, Impulsive Accuser	1	0.15	0.15
+Murders at Karlov Manor Commander Decks: Access Tunnel	1	0.15	0.15
+Murders at Karlov Manor Commander Decks: Agitator Ant	1	0.24	0.24
+Murders at Karlov Manor Commander Decks: Anya, Merciless Angel	1	0.25	0.25
+Murders at Karlov Manor Commander Decks: Arcane Signet	1	0.26	0.26
+Murders at Karlov Manor Commander Decks: Boros Garrison	1	0.11	0.11
+Murders at Karlov Manor Commander Decks: Boros Reckoner	1	0.12	0.12
+Murders at Karlov Manor Commander Decks: Castle Ardenvale	1	0.06	0.06
+Murders at Karlov Manor Commander Decks: Command Tower	1	0.11	0.11
+Murders at Karlov Manor Commander Decks: Exotic Orchard	1	0.08	0.08
+Murders at Karlov Manor Commander Decks: Gideon's Sacrifice	1	0.08	0.08
+Murders at Karlov Manor Commander Decks: Kazuul, Tyrant of the Cliffs	1	0.12	0.12
+Murders at Karlov Manor Commander Decks: Mind Stone	1	0.15	0.15
+Murders at Karlov Manor Commander Decks: Myriad Landscape	1	0.24	0.24
+Murders at Karlov Manor Commander Decks: Redemption Arc	1	0.07	0.07
+Murders at Karlov Manor Commander Decks: Rite of the Raging Storm	1	0.19	0.19
+Murders at Karlov Manor Commander Decks: Rogue's Passage	1	0.40	0.40
+Murders at Karlov Manor Commander Decks: Scavenger Grounds	1	0.06	0.06
+Murders at Karlov Manor Commander Decks: Seal of Cleansing	1	0.03	0.03
+Murders at Karlov Manor Commander Decks: Selfless Squire	1	0.24	0.24
+Murders at Karlov Manor Commander Decks: Slayers' Stronghold	1	0.08	0.08
+Murders at Karlov Manor Commander Decks: Solemn Simulacrum	1	0.08	0.08
+Murders at Karlov Manor Commander Decks: Steel Hellkite	1	0.03	0.03
+Murders at Karlov Manor Commander Decks: Sunhome, Fortress of the Legion	1	0.09	0.09
+Murders at Karlov Manor Commander Decks: Throne of the High City	1	0.04	0.04
+Murders at Karlov Manor Commander Decks: Tome of Legends	1	0.11	0.11
+Murders at Karlov Manor Commander Decks: Vengeful Ancestor	1	0.33	0.33
+Murders at Karlov Manor Commander Decks: Wall of Omens	1	0.09	0.09
+Murders at Karlov Manor Commander Decks: Winds of Rath	1	0.09	0.09
+Secrets of Strixhaven Foil: Skycoach Conductor	1	0.10	0.10
+Secrets of Strixhaven: Dina's Guidance	1	0.33	0.33
+Secrets of Strixhaven Commander Decks Variants: Owlin Spiralmancer (0072 - Extended Art)	1	0.08	0.08
+Secrets of Strixhaven Mystical Archive JPN: Abrade (0102 - JPN Alternate Art)	1	0.12	0.12
+Secrets of Strixhaven Mystical Archive JPN: Requisition Raid (0075 - JPN Alternate Art)	1	0.04	0.04
+Starter Commander Decks: Ajani, Caller of the Pride	1	0.26	0.26
+Starter Commander Decks: Arcane Signet	1	0.33	0.33
+Starter Commander Decks: Camaraderie	1	0.32	0.32
+Starter Commander Decks: Citanul Hierophants	1	0.04	0.04
+Starter Commander Decks: Collective Blessing	1	0.07	0.07
+Starter Commander Decks: Command Tower	1	0.18	0.18
+Starter Commander Decks: Dauntless Escort	1	0.04	0.04
+Starter Commander Decks: Dawn of Hope	1	0.15	0.15
+Starter Commander Decks: Dictate of Heliod	1	0.18	0.18
+Starter Commander Decks: Farhaven Elf	1	0.01	0.01
+Starter Commander Decks: Harmonize	1	0.04	0.04
+Starter Commander Decks: Holdout Settlement	1	0.18	0.18
+Starter Commander Decks: Hornet Nest	1	0.15	0.15
+Starter Commander Decks: Hornet Queen	1	0.11	0.11
+Starter Commander Decks: Hour of Reckoning	1	0.18	0.18
+Starter Commander Decks: Jaspera Sentinel	1	0.05	0.05
+Starter Commander Decks: Leafkin Druid	1	0.04	0.04
+Starter Commander Decks: Maja, Bretagard Protector	1	0.06	0.06
+Starter Commander Decks: Mentor of the Meek	1	0.09	0.09
+Starter Commander Decks: Overrun	1	0.05	0.05
+Starter Commander Decks: Reclamation Sage	1	0.04	0.04
+Starter Commander Decks: Rootborn Defenses	1	0.11	0.11
+Starter Commander Decks: Slate of Ancestry	1	0.11	0.11
+Starter Commander Decks: Sporemound	1	0.06	0.06
+Starter Commander Decks: Sylvan Reclamation	1	0.03	0.03
+Starter Commander Decks: Thunderfoot Baloth	1	0.33	0.33
+Starter Commander Decks: White Sun's Zenith	1	0.15	0.15
+Tarkir: Dragonstorm: Tersa Lightshatter	1	0.25	0.25
+Subtotal	20.29
+Store Credit; 30% bonus	+6.09
+ 	
+Total (before grading)	USD $26.38
