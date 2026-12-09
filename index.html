@@ -13,6 +13,7 @@
       <nav id="views" class="tabs views" role="tablist" aria-label="Views">
         <button id="tab-sell" type="button" role="tab" aria-controls="view-sell">Decide what to sell</button>
         <button id="tab-ship" type="button" role="tab" aria-controls="view-ship">Prep for shipment</button>
+        <button id="tab-receipt" type="button" role="tab" aria-controls="view-receipt">Card Kingdom receipt</button>
       </nav>
       <ul id="warnings" class="warnings"></ul>
 
@@ -172,7 +173,7 @@
           </div>
           <label class="card-size">
             Card size
-            <input id="card-size" type="range" min="80" max="480" step="10" value="160" />
+            <input type="range" min="80" max="480" step="10" value="160" />
           </label>
           <div id="pick-tabs" class="tabs" role="tablist" aria-label="Pick lists">
             <button id="tab-pick-decks" type="button" role="tab" aria-controls="panel-pick-decks">By deck</button>
@@ -192,6 +193,26 @@
             <ol class="pick-order"></ol>
           </div>
         </section>
+      </div>
+
+      <div id="view-receipt" role="tabpanel" aria-labelledby="tab-receipt">
+        <p>
+          Paste a Card Kingdom sell-order receipt (the table from Description to Total) to see its cards
+          in the same order.
+        </p>
+        <form id="receipt-form" class="receipt-form">
+          <textarea id="receipt-text" rows="8" placeholder="Description	Qty	NM Price	Total" spellcheck="false"></textarea>
+          <div class="actions">
+            <button type="submit">Show cards</button>
+          </div>
+        </form>
+        <ol id="receipt-steps" class="steps" aria-live="polite" hidden></ol>
+        <p id="receipt-status" role="status"></p>
+        <label class="card-size">
+          Card size
+          <input type="range" min="80" max="480" step="10" value="160" />
+        </label>
+        <ol id="receipt-cards" class="card-grid receipt-grid"></ol>
       </div>
     </main>
   </body>
