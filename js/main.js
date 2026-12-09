@@ -2,7 +2,7 @@ import { readDecks } from './convert.js';
 import { combineDecks, deckName } from './sell-list.js';
 import { StoredCache } from './stored-cache.js';
 import { fetchBuylist, splitByBuylist, formatDollars } from './card-kingdom-buylist.js';
-import { toCardKingdomRows, toCardKingdomCsv, toCards, parseCardKingdomCsv } from './card-kingdom.js';
+import { toCardKingdomRows, toCardKingdomCsv, toCards, parseCardKingdomCsv, inCardKingdomOrder } from './card-kingdom.js';
 import { toCardConduitCsv } from './cardconduit.js';
 import { parseCardConduitOffer, splitByOffer, inOfferOrder, countOffered, isCardConduitOffer } from './cardconduit-offer.js';
 import { ProgressSteps } from './progress-steps.js';
@@ -85,8 +85,8 @@ let buylist;
  */
 let offer;
 /**
- * The Card Kingdom CSV that was sent, if added: the Card Kingdom pick order
- * follows it exactly instead of today's buylist.
+ * The Card Kingdom CSV that was sent, if added: the Card Kingdom pick list
+ * uses exactly its cards instead of today's buylist.
  *
  * @type {import('./card-kingdom.js').CardKingdomRow[] | undefined}
  */
@@ -297,7 +297,7 @@ function render() {
 function showPicks(cardConduit, cardKingdomRows) {
   const buyers = [
     ...(cardConduit ? [{ name: 'CardConduit', rows: inOfferOrder(cardConduit.accepted, offer) }] : []),
-    { name: 'Card Kingdom', rows: sentCardKingdomRows ?? cardKingdomRows },
+    { name: 'Card Kingdom', rows: inCardKingdomOrder(sentCardKingdomRows ?? cardKingdomRows) },
   ];
   const picks = assignPicks(decks, buyers);
 
@@ -327,13 +327,13 @@ function showPicks(cardConduit, cardKingdomRows) {
     : "No CardConduit offer yet, so everything Card Kingdom buys goes to Card Kingdom.";
   shipCardKingdomStatus.textContent = sentCardKingdomRows
     ? `✓ Card Kingdom CSV added (${countCards(sentCardKingdomRows)} cards).`
-    : "Card Kingdom order follows today's buylist. Add the CSV you sent to follow it exactly.";
+    : "Card Kingdom cards follow today's buylist. Add the CSV you sent to list exactly those cards.";
 
   const cardKingdom = picks.buyers.at(-1).rows;
   showOrder(
     cardKingdomOrder,
     cardKingdom,
-    sentCardKingdomRows ? 'the Card Kingdom CSV you added' : "today's Card Kingdom list",
+    sentCardKingdomRows ? "Card Kingdom's order page, from the CSV you added" : "Card Kingdom's order page, from today's list",
   );
   if (cardConduit) {
     const notInDecks = countOffered(offer) - countCards(cardConduit.accepted);

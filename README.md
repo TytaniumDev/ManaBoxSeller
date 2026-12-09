@@ -44,9 +44,10 @@ The page has two views (`js/tabs.js` again). **Decide what to sell** is everythi
 coloured by its buyer (purple CardConduit, light blue Card Kingdom); cards not being sold are folded away. Types come from Scryfall's collection endpoint
 (`lookUpCardTypes` in `js/scryfall.js`, 75 cards per request, only when Prep for shipment is
 open, cached for a month). **CardConduit order** and **Card Kingdom order** list each buyer's cards
-numbered in their CSV's order, each with the deck it's in, so they can be packed in that order.
-CardConduit's follows their offer CSV (`inOfferOrder`); Card Kingdom's follows today's list, or the
-exact Card Kingdom CSV you sent if you add it (the buylist changes daily). Card pictures load
+numbered in the order the buyer checks them, each with the deck it's in, so they can be packed in that order.
+CardConduit's follows their offer CSV (`inOfferOrder`). Card Kingdom's follows the order their sell
+order page lists cards after import (`inCardKingdomOrder`: edition, foils first, then name), for
+today's list or the exact Card Kingdom CSV you sent if you add it (the buylist changes daily). Card pictures load
 straight from Scryfall's image server by Scryfall ID, which costs no Scryfall API requests.
 
 A checklist with spinners shows each step while it runs (`js/progress-steps.js`).

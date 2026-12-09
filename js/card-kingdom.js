@@ -68,6 +68,22 @@ export function mergeRows(rows) {
 }
 
 /**
+ * Sorts rows the way Card Kingdom lists a sell order once it's imported, so
+ * cards can be packed in the order they check them: by edition, foils
+ * before non-foils within an edition (they show as "<edition> Foil"), then
+ * by name. Returns a new array.
+ *
+ * @template {{ name: string, edition: string, foil: boolean }} T
+ * @param {T[]} rows
+ * @returns {T[]}
+ */
+export function inCardKingdomOrder(rows) {
+  return [...rows].sort(
+    (a, b) => a.edition.localeCompare(b.edition) || Number(b.foil) - Number(a.foil) || a.name.localeCompare(b.name),
+  );
+}
+
+/**
  * Formats rows as a Card Kingdom sell-list CSV: no header,
  * columns name, edition, foil (TRUE/FALSE), quantity.
  *
